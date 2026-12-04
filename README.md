@@ -32,6 +32,8 @@ Then open http://localhost:5173.
 | `pnpm build`        | Typecheck and production build into `dist/`        |
 | `pnpm preview`      | Serves the production build locally                |
 
+CI (GitHub Actions) runs format check, lint, typecheck, tests and build on every push to `main` and every pull request.
+
 ## Tests
 
 Vitest with React Testing Library in a jsdom environment. The API is faked with MSW at the network level, and a request without a fake is blocked and fails the test, so tests never reach the real API. Elements are found by role and label, the way a user finds them.
