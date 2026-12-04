@@ -2,7 +2,7 @@
 
 A one-step onboarding form built for Venn's front-end take-home task: first name, last name, Canadian phone number and corporation number.
 
-> Status: the project setup, the API layer and the validation rules are in. The page shows the empty form card; the form arrives in later pull requests.
+> Status: the project setup, the API layer, the validation rules and the form's layout are in. The fields don't check or send anything yet; that arrives in later pull requests.
 
 ## Stack
 
@@ -52,9 +52,9 @@ src/
   api/                     requests to the API: timeout, cancellation, response checks
   components/              reusable form parts: text field, Submit button, error box
   config/                  checked environment variables (API address)
-  constants/copies.ts      every text the user sees: labels, placeholders, errors
+  constants/copies.ts      every text the user sees: labels, errors, statuses
   theme/                   Chakra UI system: fonts, colours, sizes
-  features/onboarding/     the onboarding page
+  features/onboarding/     the onboarding page and its form
   schemas/                 the form's Zod schema: field rules and the type sent to the API
   utils/phone.ts           phone number helpers: country code, Canadian check
   test/                    test setup: jest-dom and the fake API

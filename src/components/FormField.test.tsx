@@ -29,14 +29,15 @@ describe('FormField', () => {
 
   it('shows a status in a polite live region tied to the input', () => {
     const label = corporationNumber.label;
+    const status = 'Checking';
     const { rerender } = renderWithTheme(<FormField label={label} />);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
-    rerender(<FormField label={label} status={corporationNumber.checking} />);
+    rerender(<FormField label={label} status={status} />);
 
     const input = screen.getByRole('textbox', { name: label });
-    expect(screen.getByRole('status')).toHaveTextContent(corporationNumber.checking);
-    expect(input).toHaveAccessibleDescription(new RegExp(corporationNumber.checking));
+    expect(screen.getByRole('status')).toHaveTextContent(status);
+    expect(input).toHaveAccessibleDescription(new RegExp(status));
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
