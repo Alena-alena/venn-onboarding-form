@@ -8,9 +8,9 @@ export function OnboardingPage() {
       <Box
         maxW="card"
         mx="auto"
-        bg="brand.surface"
+        bg="bg.panel"
         border="sm"
-        borderColor="brand.cardLine"
+        borderColor="border.muted"
         borderRadius="card"
         p={{ base: 5, md: 8 }}
       >

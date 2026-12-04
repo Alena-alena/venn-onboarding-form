@@ -50,7 +50,7 @@ src/
   main.tsx                 entry: font, React root
   App.tsx                  theme provider + page
   api/                     requests to the API: timeout, cancellation, response checks
-  components/              reusable form parts: the text field
+  components/              reusable form parts: text field, Submit button, error box
   config/                  checked environment variables (API address)
   constants/copies.ts      every text the user sees: labels, placeholders, errors
   theme/                   Chakra UI system: fonts, colours, sizes

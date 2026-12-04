@@ -4,12 +4,8 @@ const fontFamily = '"DM Sans Variable", system-ui, -apple-system, "Segoe UI", sa
 
 const config = defineConfig({
   globalCss: {
-    html: {
-      bg: 'brand.page',
-    },
-    body: {
-      bg: 'brand.page',
-      color: 'brand.ink',
+    '*::placeholder, *[data-placeholder]': {
+      color: 'fg.subtle',
     },
   },
   theme: {
@@ -17,18 +13,6 @@ const config = defineConfig({
       fonts: {
         heading: { value: fontFamily },
         body: { value: fontFamily },
-      },
-      colors: {
-        brand: {
-          page: { value: '#f8f8f8' },
-          surface: { value: '#ffffff' },
-          ink: { value: '#000000' },
-          cardLine: { value: '#e0e0e0' },
-          fieldLine: { value: '#d3d3d3' },
-          placeholder: { value: '#767676' },
-          muted: { value: '#5c5c5c' },
-          error: { value: '#d92d20' },
-        },
       },
       fontSizes: {
         title: { value: '28px' },
@@ -43,6 +27,31 @@ const config = defineConfig({
       sizes: {
         card: { value: '600px' },
         control: { value: '52px' },
+      },
+    },
+    // Chakra's components read these names, so the design's colours apply without props.
+    semanticTokens: {
+      colors: {
+        bg: {
+          DEFAULT: { value: '#f8f8f8' },
+          panel: { value: '#ffffff' },
+          inverted: { value: '#000000' },
+          error: { value: '#fdecea' },
+        },
+        fg: {
+          DEFAULT: { value: '#000000' },
+          inverted: { value: '#ffffff' },
+          // These two greys are not in the design: chosen for 4.5:1 contrast.
+          muted: { value: '#5c5c5c' },
+          subtle: { value: '#767676' },
+          // Darker than the design's #ff0000, for 4.5:1 contrast, also on the error box.
+          error: { value: '#b42318' },
+        },
+        border: {
+          DEFAULT: { value: '#d3d3d3' },
+          muted: { value: '#e0e0e0' },
+          error: { value: '#b42318' },
+        },
       },
     },
   },

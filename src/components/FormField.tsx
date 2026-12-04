@@ -12,29 +12,13 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
   return (
     <Field.Root required invalid={Boolean(error)} gap="2">
       <Field.Label fontWeight="medium">{label}</Field.Label>
-      <InputGroup
-        startAddon={addon}
-        startAddonProps={{ borderColor: 'brand.fieldLine', borderStartRadius: 'field' }}
-      >
-        <Input
-          h="control"
-          px="4"
-          fontSize="md"
-          borderRadius="field"
-          borderColor="brand.fieldLine"
-          _placeholder={{ color: 'brand.placeholder' }}
-          _invalid={{ borderColor: 'brand.error' }}
-          {...inputProps}
-        />
+      <InputGroup startAddon={addon} startAddonProps={{ borderStartRadius: 'field' }}>
+        <Input h="control" px="4" fontSize="md" borderRadius="field" {...inputProps} />
       </InputGroup>
       {/* One line is always reserved, so a one-line message doesn't move the form. */}
       <Box minH="4" textStyle="xs">
-        <Field.ErrorText role="alert" color="brand.error">
-          {error}
-        </Field.ErrorText>
-        <Field.HelperText role="status" color="brand.muted">
-          {status}
-        </Field.HelperText>
+        <Field.ErrorText role="alert">{error}</Field.ErrorText>
+        <Field.HelperText role="status">{status}</Field.HelperText>
       </Box>
     </Field.Root>
   );
