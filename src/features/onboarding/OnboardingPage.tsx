@@ -1,5 +1,7 @@
 import { Box, Heading } from '@chakra-ui/react';
 
+import { copies } from '../../constants/copies';
+
 export function OnboardingPage() {
   return (
     <Box as="main" minH="dvh" px={{ base: 4, md: 6 }} py={{ base: 7, md: 16 }}>
@@ -13,7 +15,7 @@ export function OnboardingPage() {
         p={{ base: 5, md: 8 }}
       >
         <Heading as="h1" fontSize="title" lineHeight="title" fontWeight="normal" textAlign="center">
-          Onboarding Form
+          {copies.title}
         </Heading>
       </Box>
     </Box>

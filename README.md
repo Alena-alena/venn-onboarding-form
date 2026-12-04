@@ -51,6 +51,7 @@ src/
   App.tsx                  theme provider + page
   api/                     requests to the API: timeout, cancellation, response checks
   config/                  checked environment variables (API address)
+  constants/copies.ts      every text the user sees: labels, placeholders, errors
   theme/                   Chakra UI system: fonts, colours, sizes
   features/onboarding/     the onboarding page
   test/                    test setup: jest-dom and the fake API
