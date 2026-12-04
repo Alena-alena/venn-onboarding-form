@@ -37,7 +37,7 @@ CI (GitHub Actions) runs format check, lint, typecheck, tests and build on every
 
 ## Configuration
 
-The API address comes from `VITE_API_BASE_URL` in `.env`, which is not committed. `.env.example` holds the address of the task's API. Nothing reads it yet; the API code arrives in the next pull request.
+The API address comes from `VITE_API_BASE_URL` in `.env`, which is not committed. `.env.example` holds the address of the task's API. `src/config/readConfig.ts` checks the address: if it is missing or not an http(s) address, `pnpm dev` and `pnpm build` stop with a message that says how to fix it. Tests ignore `.env` and use the fake address `https://api.test`.
 
 ## Tests
 
@@ -49,6 +49,7 @@ Vitest with React Testing Library in a jsdom environment. The API is faked with 
 src/
   main.tsx                 entry: font, React root
   App.tsx                  theme provider + page
+  config/                  checked environment variables (API address)
   theme/                   Chakra UI system: fonts, colours, sizes
   features/onboarding/     the onboarding page
   test/                    test setup: jest-dom and the fake API
