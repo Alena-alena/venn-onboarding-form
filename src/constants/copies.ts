@@ -14,10 +14,8 @@ export const copies = {
   },
   phone: {
     label: 'Phone Number',
-    placeholder: '+13062776103',
+    placeholder: '3062776103',
     required: 'Phone number is required',
-    noCountryCode: 'Phone number must start with +1',
-    wrongLength: 'Enter 10 digits after +1',
     notCanadian: 'Enter a valid Canadian phone number',
   },
   corporationNumber: {
