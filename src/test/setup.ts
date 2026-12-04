@@ -23,7 +23,10 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  // A request still in flight when its test ended shows up in the next test, or here.
-  failOnUnhandledRequests();
-  server.close();
+  try {
+    // A request still in flight when its test ended shows up in the next test, or here.
+    failOnUnhandledRequests();
+  } finally {
+    server.close();
+  }
 });
