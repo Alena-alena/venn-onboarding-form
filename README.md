@@ -52,7 +52,7 @@ src/
   api/                     requests to the API: timeout, cancellation, response checks
   components/              reusable form parts: text field, Submit button, error box
   config/                  checked environment variables (API address)
-  constants/copies.ts      every text the user sees: labels, errors, statuses
+  constants/copies.ts      every text the user sees: labels and errors
   theme/                   Chakra UI system: fonts, colours, sizes
   features/onboarding/     the onboarding page and its form
   schemas/                 the form's Zod schema: field rules and the type sent to the API
