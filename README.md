@@ -1,0 +1,30 @@
+# Venn onboarding form
+
+A one-step onboarding form built for Venn's front-end take-home task: first name, last name, Canadian phone number and corporation number.
+
+> Status: basic setup. The page shows only its heading. Everything else arrives in the next commits and pull requests.
+
+## Stack
+
+React 19, TypeScript in strict mode, Vite 8, pnpm.
+
+## Run it
+
+Needs Node 24 (see `.nvmrc`) and pnpm, which Corepack installs at the version pinned in `package.json`.
+
+```bash
+corepack enable
+pnpm install
+pnpm dev
+```
+
+Then open http://localhost:5173.
+
+## Scripts
+
+| Command          | What it does                                |
+| ---------------- | ------------------------------------------- |
+| `pnpm dev`       | Starts the dev server                       |
+| `pnpm typecheck` | TypeScript in strict mode                   |
+| `pnpm build`     | Typecheck and production build into `dist/` |
+| `pnpm preview`   | Serves the production build locally         |
