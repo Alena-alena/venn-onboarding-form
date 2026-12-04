@@ -2,7 +2,7 @@
 
 The choices made for this project and the reason for each. The task description (the PDF) is the source of truth. Where it is silent, the decision is ours and is marked as such.
 
-Status as of 4 Dec 2026: the repository contains the project setup only. Rows about the form, validation and API calls describe code that arrives in later pull requests. One behaviour question (B13) is still open.
+Status as of 4 Dec 2026: the repository contains the project setup and the API layer. Rows about the form and validation describe code that arrives in later pull requests. One behaviour question (B13) is still open.
 
 ## Tech stack
 
@@ -20,7 +20,7 @@ Status as of 4 Dec 2026: the repository contains the project setup only. Rows ab
 | T10 | CI              | GitHub Actions: format check, lint, typecheck, tests, build                                                                                             | Every pull request and every push to `main` is verified                                                                                                                                            | —                                                                                           |
 | T11 | Package manager | pnpm 12, pinned in `package.json`. Node 24 in `.nvmrc`                                                                                                  | Faster installs, and it rejects undeclared dependencies. Setup is `corepack enable`                                                                                                                | npm, yarn                                                                                   |
 | T12 | Texts           | One `messages.ts` file for every label and error                                                                                                        | One place to change wording. Nothing repeated in components or tests                                                                                                                               | A translation library: the form has one language                                            |
-| T13 | Config          | API address in `VITE_API_BASE_URL`, with `.env.example`                                                                                                 | Not hardcoded, can differ per environment                                                                                                                                                          | Hardcoded address                                                                           |
+| T13 | Config          | API address in `VITE_API_BASE_URL`, with `.env.example`                                                                                                 | Not hardcoded, can differ per environment. Checked with Zod when `pnpm dev` or `pnpm build` starts, so a missing value fails at once                                                               | Hardcoded address                                                                           |
 
 Notes:
 
