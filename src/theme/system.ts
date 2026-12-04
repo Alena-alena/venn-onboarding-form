@@ -2,10 +2,8 @@ import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 
 const fontFamily = '"DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif';
 
-// Values measured from the task's design (drawn at 4x in the PDF).
 const config = defineConfig({
   globalCss: {
-    // Also on html, so the page colour shows when the browser overscrolls.
     html: {
       bg: 'brand.page',
     },
@@ -26,6 +24,10 @@ const config = defineConfig({
           surface: { value: '#ffffff' },
           ink: { value: '#000000' },
           cardLine: { value: '#e0e0e0' },
+          fieldLine: { value: '#d3d3d3' },
+          placeholder: { value: '#767676' },
+          muted: { value: '#5c5c5c' },
+          error: { value: '#d92d20' },
         },
       },
       fontSizes: {
@@ -36,9 +38,11 @@ const config = defineConfig({
       },
       radii: {
         card: { value: '20px' },
+        field: { value: '12px' },
       },
       sizes: {
         card: { value: '600px' },
+        control: { value: '52px' },
       },
     },
   },

@@ -21,8 +21,7 @@ export default defineConfig(
     rules: {
       'no-console': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
-      // Three strict rules relaxed where they reject ordinary React code:
-      // async form handlers, `() => doThing()` callbacks and numbers in template strings.
+      // Relaxed where they reject ordinary React code: async handlers, inline callbacks, numbers in templates.
       '@typescript-eslint/no-misused-promises': [
         'error',
         { checksVoidReturn: { attributes: false } },

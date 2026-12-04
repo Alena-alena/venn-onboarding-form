@@ -2,7 +2,6 @@ import type { z } from 'zod';
 
 import { config } from '../config/config';
 
-/** The call failed: no answer, a timeout, or an answer we don't understand. */
 export class ApiError extends Error {
   override readonly name = 'ApiError';
 }

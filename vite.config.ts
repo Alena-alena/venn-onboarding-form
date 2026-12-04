@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 import { readConfig } from './src/config/readConfig.ts';
 
 export default defineConfig(({ mode }) => {
-  // Fails dev and build early on a bad address. Tests set their own address below.
+  // Stops dev and build at once on a missing or wrong address.
   if (mode !== 'test') readConfig(loadEnv(mode, process.cwd(), 'VITE_'));
 
   return {
