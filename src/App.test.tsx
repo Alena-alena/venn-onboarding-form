@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
 describe('App', () => {
-  it('shows the page with its heading', () => {
+  it('shows the onboarding card with its heading', () => {
     render(<App />);
 
     expect(screen.getByRole('main')).toBeInTheDocument();

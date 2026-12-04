@@ -1,7 +1,10 @@
+import { OnboardingPage } from './features/onboarding/OnboardingPage';
+import { ThemeProvider } from './theme/ThemeProvider';
+
 export function App() {
   return (
-    <main>
-      <h1>Onboarding Form</h1>
-    </main>
+    <ThemeProvider>
+      <OnboardingPage />
+    </ThemeProvider>
   );
 }
