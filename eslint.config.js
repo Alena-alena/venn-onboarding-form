@@ -8,7 +8,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'coverage'] },
   {
     // Every TypeScript file, with rules that use type information.
     files: ['**/*.{ts,tsx}'],
