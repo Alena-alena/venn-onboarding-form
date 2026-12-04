@@ -25,7 +25,7 @@ Status as of 4 Dec 2026: the repository contains the project setup and the API l
 Notes:
 
 - **T3:** the form uses React Hook Form's `onTouched` mode: a field is first checked on blur, then on every change. This gives "validation on blur" from the task and clears an error as soon as it is fixed. The corporation number's API check is not part of the per-change validation: it runs on blur only (B9).
-- **T5:** start with the library's minimal data. Switch to the full data only if the Canadian and US test numbers are not told apart.
+- **T5:** the library's minimal data (`libphonenumber-js/min`) tells the Canadian and US test numbers apart, so the full data is not needed. Measured on its own in a Vite build: about 33 kB gzipped with the minimal data, 55 kB with the full data.
 - **T7:** The theme tokens live in `src/theme/system.ts`; colours and sizes were measured in the design image of the task description, which is drawn at 4x. Token names are not type-checked (Chakra's type generation is not set up), so the page is checked in the browser. Chakra's default theme makes the bundle about 130 kB gzipped; a hand-picked theme would make it smaller, at the cost of registering each component style by hand.
 - **T8:** a request that no test has faked is blocked and fails the test, so tests cannot reach the real API.
 - **T9:** TypeScript is pinned to 6.0, the newest version the ESLint TypeScript plugin supports. ESLint stays on version 9 because the accessibility plugin (`eslint-plugin-jsx-a11y`) does not support ESLint 10 yet; pnpm prints a deprecation warning for ESLint 9 on install.
