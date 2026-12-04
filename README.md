@@ -6,7 +6,7 @@ A one-step onboarding form built for Venn's front-end take-home task: first name
 
 ## Stack
 
-React 19, TypeScript in strict mode, Vite 8, pnpm. ESLint and Prettier keep the code consistent. Tests run on Vitest with React Testing Library.
+React 19, TypeScript in strict mode, Vite 8, pnpm. ESLint and Prettier keep the code consistent. Tests run on Vitest with React Testing Library and MSW.
 
 ## Run it
 
@@ -34,4 +34,4 @@ Then open http://localhost:5173.
 
 ## Tests
 
-Vitest with React Testing Library in a jsdom environment. Elements are found by role and label, the way a user finds them.
+Vitest with React Testing Library in a jsdom environment. The API is faked with MSW at the network level, and a request without a fake is blocked and fails the test, so tests never reach the real API. Elements are found by role and label, the way a user finds them.
