@@ -2,10 +2,7 @@ import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 
 const fontFamily = '"DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif';
 
-/**
- * Chakra's default theme with the values measured from the task's design on top
- * (the design image in the PDF is drawn at 4x). Components use these tokens, never raw values.
- */
+// Values measured from the task's design (drawn at 4x in the PDF).
 const config = defineConfig({
   globalCss: {
     // Also on html, so the page colour shows when the browser overscrolls.

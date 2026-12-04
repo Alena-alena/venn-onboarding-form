@@ -10,7 +10,6 @@ import tseslint from 'typescript-eslint';
 export default defineConfig(
   { ignores: ['dist', 'coverage'] },
   {
-    // Every TypeScript file, with rules that use type information.
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
     languageOptions: {
@@ -33,7 +32,6 @@ export default defineConfig(
     },
   },
   {
-    // App code runs in the browser and gets the React and accessibility rules.
     files: ['src/**/*.{ts,tsx}'],
     extends: [
       reactHooks.configs.flat.recommended,
@@ -43,7 +41,6 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    // Config files run in Node.
     files: ['vite.config.ts'],
     languageOptions: { globals: globals.node },
   },
