@@ -10,6 +10,12 @@ describe('readConfig', () => {
     });
   });
 
+  it('drops a trailing slash, so paths join cleanly', () => {
+    expect(readConfig({ VITE_API_BASE_URL: 'https://api.example.com/' }).apiBaseUrl).toBe(
+      'https://api.example.com',
+    );
+  });
+
   it.each([
     ['missing', {}],
     ['empty', { VITE_API_BASE_URL: '' }],

@@ -2,7 +2,7 @@
 
 The choices made for this project and the reason for each. The task description (the PDF) is the source of truth. Where it is silent, the decision is ours and is marked as such.
 
-Status as of 4 Dec 2026: the repository contains the project setup only. Rows about the form, validation and API calls describe code that arrives in later pull requests. One behaviour question (B13) is still open.
+Status as of 4 Dec 2026: the repository contains the project setup and the API layer. Rows about the form and validation describe code that arrives in later pull requests. One behaviour question (B13) is still open.
 
 ## Tech stack
 

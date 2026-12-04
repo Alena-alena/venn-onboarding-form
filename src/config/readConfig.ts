@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
-  VITE_API_BASE_URL: z.httpUrl(),
+  // Paths start with /, so a trailing slash here would make // and the API answers 404.
+  VITE_API_BASE_URL: z.httpUrl().transform((url) => url.replace(/\/+$/, '')),
 });
 
 export interface Config {
