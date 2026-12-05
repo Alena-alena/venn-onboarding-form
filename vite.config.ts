@@ -10,11 +10,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // Chakra and React alone are over Vite's 500 kB default (DECISIONS T7).
+    build: { chunkSizeWarningLimit: 800 },
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       restoreMocks: true,
-      // A fake host answered by MSW, so tests never use the address from .env.
+      // A fake host answered by MSW, so tests never use the address from the .env files.
       env: { VITE_API_BASE_URL: 'https://api.test' },
     },
   };
