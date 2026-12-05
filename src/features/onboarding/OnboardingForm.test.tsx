@@ -390,6 +390,7 @@ describe('OnboardingForm', () => {
 
     it('reuses the answer for a number already checked', async () => {
       const calls = fakeApi(valid);
+      const bodies = fakeSubmit(accepted);
       const user = renderForm();
       await fillForm(user, '123456789');
       await user.tab();
@@ -400,7 +401,7 @@ describe('OnboardingForm', () => {
       await submit(user);
 
       await waitFor(() => {
-        expect(submitButton()).toBeEnabled();
+        expect(bodies).toHaveLength(1);
       });
       expect(calls).toEqual(['123456789']);
     });

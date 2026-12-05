@@ -7,7 +7,9 @@ export function SuccessView() {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // The focused Submit button is gone, so focus moves here and screen readers read the result.
-  useEffect(() => titleRef.current?.focus(), []);
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
 
   return (
     <Stack align="center" textAlign="center" gap="2" pb="2">
