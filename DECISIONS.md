@@ -6,21 +6,21 @@ Status as of 5 Dec 2026: the form is complete. It checks every field on blur, in
 
 ## Tech stack
 
-| #   | Decision                                                   | Why                                                      | Instead of                    |
-| --- | ---------------------------------------------------------- | -------------------------------------------------------- | ----------------------------- |
-| T1  | React 19, TypeScript in strict mode                        | Required (React, hooks) and preferred (TypeScript)       | JavaScript                    |
-| T2  | Vite 8                                                     | One browser-only page; the API allows cross-origin calls | Next.js                       |
-| T3  | React Hook Form 7                                          | Checks on first blur, then on every change               | TanStack Form, Formik         |
-| T4  | Zod 4 with `@hookform/resolvers`                           | One schema gives the rules and the form's type           | Yup                           |
-| T5  | `libphonenumber-js`                                        | `+1` is shared by Canada and the US                      | A hand-written area code list |
-| T6  | Native `fetch` in one module, wrapped in hooks             | Only two endpoints                                       | axios, TanStack Query         |
-| T7  | Chakra UI 3, themed from the task's design                 | Accessible form components and theme tokens              | Tailwind 4, CSS Modules       |
-| T8  | Vitest, React Testing Library, user-event, MSW             | The task's preference; tests run the real request code   | Jest, mocking `fetch` by hand |
-| T9  | ESLint (TypeScript, hooks, accessibility), Prettier        | Catches hook mistakes and missing labels                 | —                             |
-| T10 | GitHub Actions: format, lint, types, tests, build          | Every pull request and push to `main` is verified        | —                             |
-| T11 | pnpm 12 pinned in `package.json`, Node 24 in `.nvmrc`      | Fast installs; rejects undeclared dependencies           | npm, yarn                     |
-| T12 | Every text in `src/constants/copies.ts`                    | One place to change wording                              | A translation library         |
-| T13 | API address in `VITE_API_BASE_URL`, committed `.env` files | Can differ per environment                               | A hardcoded address           |
+| #   | Decision                                              | Why                                                      | Instead of                    |
+| --- | ----------------------------------------------------- | -------------------------------------------------------- | ----------------------------- |
+| T1  | React 19, TypeScript in strict mode                   | Required (React, hooks) and preferred (TypeScript)       | JavaScript                    |
+| T2  | Vite 8                                                | One browser-only page; the API allows cross-origin calls | Next.js                       |
+| T3  | React Hook Form 7                                     | Checks on first blur, then on every change               | TanStack Form, Formik         |
+| T4  | Zod 4 with `@hookform/resolvers`                      | One schema gives the rules and the form's type           | Yup                           |
+| T5  | `libphonenumber-js`                                   | `+1` is shared by Canada and the US                      | A hand-written area code list |
+| T6  | Native `fetch` in one module, wrapped in hooks        | Only two endpoints                                       | axios, TanStack Query         |
+| T7  | Chakra UI 3, themed from the task's design            | Accessible form components and theme tokens              | Tailwind 4, CSS Modules       |
+| T8  | Vitest, React Testing Library, user-event, MSW        | The task's preference; tests run the real request code   | Jest, mocking `fetch` by hand |
+| T9  | ESLint (TypeScript, hooks, accessibility), Prettier   | Catches hook mistakes and missing labels                 | —                             |
+| T10 | GitHub Actions: format, lint, types, tests, build     | Every pull request and push to `main` is verified        | —                             |
+| T11 | pnpm 12 pinned in `package.json`, Node 24 in `.nvmrc` | Fast installs; rejects undeclared dependencies           | npm, yarn                     |
+| T12 | Every text in `src/constants/copies.ts`               | One place to change wording                              | A translation library         |
+| T13 | API address in `VITE_API_BASE_URL`, committed `.env`  | Can differ per environment                               | A hardcoded address           |
 
 Details:
 
@@ -39,7 +39,7 @@ Details:
 - **T10:** actions are pinned to major versions. A newer push to a pull request cancels the older run; runs on `main` always finish.
 - **T12:** the form has one language, so no translation library. No text is repeated in components or tests.
 - **T11:** setup is `corepack enable`.
-- **T13:** the address is the task's public QA API, not a secret, so `.env.development` and `.env.production` are committed and the app runs with no setup step. A `.env.*.local` file overrides them and is not committed. The address is checked with Zod when `pnpm dev` or `pnpm build` starts, so a missing value fails at once.
+- **T13:** the address is the task's public QA API, not a secret, so `.env` is committed and the app runs with no setup step. One file is enough: Vite reads it in every mode, and the project has no separate environments. A `.env.local` file overrides it and is not committed. The address is checked with Zod when `pnpm dev` or `pnpm build` starts, so a missing value fails at once.
 
 ## Behaviour
 

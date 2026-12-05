@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       restoreMocks: true,
-      // A fake host answered by MSW, so tests never use the address from the .env files.
+      // A fake host answered by MSW, so tests never use the address from .env.
       env: { VITE_API_BASE_URL: 'https://api.test' },
     },
   };

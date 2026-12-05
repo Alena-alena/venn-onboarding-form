@@ -45,7 +45,7 @@ CI (GitHub Actions) runs format check, lint, typecheck, tests and build on every
 
 ## Configuration
 
-The API address comes from `VITE_API_BASE_URL` in `.env.development` (for `pnpm dev`) and `.env.production` (for `pnpm build`). Both are committed because the address is the task's public QA API, not a secret. A `.env.development.local` or `.env.production.local` file, which is not committed, overrides it. `src/config/readConfig.ts` checks the address: if it is missing or not an http(s) address, `pnpm dev` and `pnpm build` stop with an error. Tests ignore these files and use the fake address `https://api.test`.
+The API address comes from `VITE_API_BASE_URL` in `.env`, which Vite reads for `pnpm dev`, `pnpm build` and `pnpm preview`. It is committed because the address is the task's public QA API, not a secret. A `.env.local` file, which is not committed, overrides it. `src/config/readConfig.ts` checks the address: if it is missing or not an http(s) address, `pnpm dev` and `pnpm build` stop with an error. Tests ignore `.env` and use the fake address `https://api.test`.
 
 ## Tests
 
