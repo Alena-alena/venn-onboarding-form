@@ -41,11 +41,13 @@ describe('FormField', () => {
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
-  it('shows fixed text in front of the input', () => {
+  it('shows fixed text in front of the input and reads it with the label', () => {
     renderWithTheme(<FormField label={phone.label} addon={CANADA_COUNTRY_CODE} />);
 
-    expect(screen.getByText(CANADA_COUNTRY_CODE)).toBeVisible();
-    expect(screen.getByRole('textbox', { name: phone.label })).toBeVisible();
+    expect(screen.getByText(CANADA_COUNTRY_CODE, { selector: '[aria-hidden]' })).toBeVisible();
+    expect(
+      screen.getByRole('textbox', { name: `${phone.label} ${CANADA_COUNTRY_CODE}` }),
+    ).toBeVisible();
   });
 
   it('passes a ref to the input', () => {

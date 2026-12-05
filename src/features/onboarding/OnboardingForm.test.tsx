@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 import { copies } from '../../constants/copies';
 import { renderWithTheme } from '../../test/renderWithTheme';
+import { CANADA_COUNTRY_CODE } from '../../utils/phone';
 import { OnboardingForm } from './OnboardingForm';
 
 const { firstName, lastName, phone, corporationNumber } = copies;
-const fields = [firstName, lastName, phone, corporationNumber];
+// The phone field is named with the +1 in front of it, as a screen reader reads it.
+const phoneName = `${phone.label} ${CANADA_COUNTRY_CODE}`;
+const fields = [firstName, lastName, { ...phone, label: phoneName }, corporationNumber];
 
 const renderForm = () => {
   renderWithTheme(<OnboardingForm />);
@@ -68,7 +71,7 @@ describe('OnboardingForm', () => {
   });
 
   describe('phone field', () => {
-    const getPhone = () => screen.getByRole<HTMLInputElement>('textbox', { name: phone.label });
+    const getPhone = () => screen.getByRole<HTMLInputElement>('textbox', { name: phoneName });
 
     it('formats the number while typing and ignores anything but digits', async () => {
       const user = renderForm();

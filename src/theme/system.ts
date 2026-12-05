@@ -39,12 +39,12 @@ const config = defineConfig({
           error: { value: '#b42318' },
         },
         border: {
-          DEFAULT: { value: '#d3d3d3' },
+          DEFAULT: { value: '#8f8f8f' },
           muted: { value: '#e0e0e0' },
           error: { value: '#b42318' },
         },
         gray: {
-          focusRing: { value: '#1f4fd8' },
+          focusRing: { value: '#000000' },
         },
       },
     },
