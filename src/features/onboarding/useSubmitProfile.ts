@@ -13,8 +13,10 @@ export function useSubmitProfile() {
     try {
       const result = await submitProfile(values);
       if (!result.ok) setError(result.message);
+      return result.ok;
     } catch {
       setError(copies.submit.failed);
+      return false;
     }
   }
 

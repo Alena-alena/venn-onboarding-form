@@ -1,11 +1,14 @@
 import { Box, Heading } from '@chakra-ui/react';
+import { useState } from 'react';
 
 import { copies } from '../../constants/copies';
 import { OnboardingForm } from './OnboardingForm';
+import { SuccessView } from './SuccessView';
 
 export function OnboardingPage() {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
   return (
-    // On a phone the card stays at the top, so the keyboard doesn't move it.
     <Box
       as="main"
       minH="dvh"
@@ -34,7 +37,11 @@ export function OnboardingPage() {
         >
           {copies.title}
         </Heading>
-        <OnboardingForm />
+        {isSubmitted ? (
+          <SuccessView />
+        ) : (
+          <OnboardingForm onSubmitted={() => setIsSubmitted(true)} />
+        )}
       </Box>
     </Box>
   );

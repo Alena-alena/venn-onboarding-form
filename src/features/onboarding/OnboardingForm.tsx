@@ -16,7 +16,7 @@ import { useCorporationCheck } from './useCorporationCheck';
 import { useOnboardingForm } from './useOnboardingForm';
 import { useSubmitProfile } from './useSubmitProfile';
 
-export function OnboardingForm() {
+export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
   const { firstName, lastName, phone, corporationNumber } = copies;
   const { register, formState, handleSubmit, setFocus } = useOnboardingForm();
   const { errors, isSubmitting } = formState;
@@ -26,8 +26,11 @@ export function OnboardingForm() {
   // Runs only when every field passes; React Hook Form focuses the first error itself.
   async function onValid(values: OnboardingValues) {
     const isNumberValid = await corporationCheck.isValid(values.corporationNumber);
-    if (isNumberValid) await profile.submit(values);
-    else setFocus('corporationNumber');
+    if (!isNumberValid) {
+      setFocus('corporationNumber');
+      return;
+    }
+    if (await profile.submit(values)) onSubmitted();
   }
 
   return (

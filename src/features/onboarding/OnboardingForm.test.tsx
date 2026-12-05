@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { copies } from '../../constants/copies';
 import { server } from '../../test/server';
@@ -14,8 +14,8 @@ const { firstName, lastName, phone, corporationNumber } = copies;
 const phoneName = `${phone.label} ${CANADA_COUNTRY_CODE}`;
 const fields = [firstName, lastName, { ...phone, label: phoneName }, corporationNumber];
 
-const renderForm = () => {
-  renderWithTheme(<OnboardingForm />);
+const renderForm = (onSubmitted = () => {}) => {
+  renderWithTheme(<OnboardingForm onSubmitted={onSubmitted} />);
   return userEvent.setup();
 };
 type User = ReturnType<typeof renderForm>;
@@ -440,7 +440,8 @@ describe('OnboardingForm', () => {
         await answer.sent;
         return accepted();
       });
-      const user = renderForm();
+      const onSubmitted = vi.fn();
+      const user = renderForm(onSubmitted);
       await fillForm(user, '123456789');
 
       await user.dblClick(submitButton());
@@ -456,17 +457,20 @@ describe('OnboardingForm', () => {
           },
         ]);
       });
+      expect(onSubmitted).toHaveBeenCalledOnce();
     });
 
     it("shows the server's message and keeps the input on 400", async () => {
       fakeApi(valid);
       fakeSubmit(() => HttpResponse.json({ message: 'Invalid phone number' }, { status: 400 }));
-      const user = renderForm();
+      const onSubmitted = vi.fn();
+      const user = renderForm(onSubmitted);
       await fillForm(user, '123456789');
 
       await submit(user);
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Invalid phone number');
+      expect(onSubmitted).not.toHaveBeenCalled();
       expect(screen.getByRole('textbox', { name: firstName.label })).toHaveValue('Jane');
       expect(getNumber()).toHaveValue('123456789');
 
@@ -478,12 +482,14 @@ describe('OnboardingForm', () => {
     it('asks to try again when the form cannot be sent', async () => {
       fakeApi(valid);
       fakeSubmit(() => HttpResponse.error());
-      const user = renderForm();
+      const onSubmitted = vi.fn();
+      const user = renderForm(onSubmitted);
       await fillForm(user, '123456789');
 
       await submit(user);
 
       expect(await screen.findByRole('alert')).toHaveTextContent(copies.submit.failed);
+      expect(onSubmitted).not.toHaveBeenCalled();
     });
 
     it('sends nothing when the number is edited while its check is on its way', async () => {
