@@ -49,10 +49,12 @@ export function useCorporationCheck() {
   }
 
   // For submit: reuses this number's check, finished or not, or starts one.
-  function isValid(numberToCheck: string) {
+  async function isValid(numberToCheck: string) {
     check(numberToCheck);
     const latest = latestCheck.current;
-    return latest?.number === numberToCheck ? latest.isValid : Promise.resolve(false);
+    if (latest?.number !== numberToCheck) return false;
+    // Edited while waiting: the answer is for a number no longer in the field.
+    return (await latest.isValid) && latestCheck.current === latest;
   }
 
   return { check, isValid, reset, ...message };

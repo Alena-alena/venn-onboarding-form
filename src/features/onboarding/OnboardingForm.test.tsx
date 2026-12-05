@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { copies } from '../../constants/copies';
 import { server } from '../../test/server';
@@ -316,6 +316,23 @@ describe('OnboardingForm', () => {
   });
 
   describe('submit', () => {
+    // Fakes the profile endpoint and records each body it receives.
+    const fakeSubmit = (answer: () => Response | Promise<Response>) => {
+      const bodies: unknown[] = [];
+      server.use(
+        http.post('https://api.test/profile-details', async ({ request }) => {
+          bodies.push(await request.json());
+          return answer();
+        }),
+      );
+      return bodies;
+    };
+    const accepted = () => new HttpResponse('OK');
+
+    beforeEach(() => {
+      fakeSubmit(accepted);
+    });
+
     const submitButton = () => screen.getByRole('button', { name: copies.submit.label });
     const submit = (user: User) => user.click(submitButton());
 
@@ -414,6 +431,79 @@ describe('OnboardingForm', () => {
       await waitFor(() => {
         expect(calls).toEqual(['123456789', '123456789']);
       });
+    });
+
+    it('sends the four fields once, even on a double click', async () => {
+      const answer = holdAnswer();
+      fakeApi(valid);
+      const bodies = fakeSubmit(async () => {
+        await answer.sent;
+        return accepted();
+      });
+      const user = renderForm();
+      await fillForm(user, '123456789');
+
+      await user.dblClick(submitButton());
+      answer.send();
+
+      await waitFor(() => {
+        expect(bodies).toEqual([
+          {
+            firstName: 'Jane',
+            lastName: 'Doe',
+            corporationNumber: '123456789',
+            phone: '+13062776103',
+          },
+        ]);
+      });
+    });
+
+    it("shows the server's message and keeps the input on 400", async () => {
+      fakeApi(valid);
+      fakeSubmit(() => HttpResponse.json({ message: 'Invalid phone number' }, { status: 400 }));
+      const user = renderForm();
+      await fillForm(user, '123456789');
+
+      await submit(user);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid phone number');
+      expect(screen.getByRole('textbox', { name: firstName.label })).toHaveValue('Jane');
+      expect(getNumber()).toHaveValue('123456789');
+
+      await user.type(screen.getByRole('textbox', { name: lastName.label }), 's');
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('asks to try again when the form cannot be sent', async () => {
+      fakeApi(valid);
+      fakeSubmit(() => HttpResponse.error());
+      const user = renderForm();
+      await fillForm(user, '123456789');
+
+      await submit(user);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(copies.submit.failed);
+    });
+
+    it('sends nothing when the number is edited while its check is on its way', async () => {
+      const answer = holdAnswer();
+      fakeApi(async () => {
+        await answer.sent;
+        return valid();
+      });
+      const bodies = fakeSubmit(accepted);
+      const user = renderForm();
+      await fillForm(user, '123456789');
+      await submit(user);
+
+      await user.type(getNumber(), '{Backspace}0');
+      answer.send();
+
+      await waitFor(() => {
+        expect(submitButton()).toBeEnabled();
+      });
+      expect(bodies).toEqual([]);
     });
   });
 });

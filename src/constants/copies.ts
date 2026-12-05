@@ -26,5 +26,6 @@ export const copies = {
   submit: {
     label: 'Submit',
     sending: 'Submitting',
+    failed: "Couldn't submit the form, please try again",
   },
 } as const;
