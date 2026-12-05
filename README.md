@@ -79,6 +79,6 @@ Built with Claude Code as a pair programmer: I set the requirements and the plan
 1. **Requirements.** Every rule in the task description was listed with an ID, and the real API was called to see how it answers; it differs from the description in three places (see DECISIONS.md). Open questions were answered before any code.
 2. **Stack.** Each tool was compared with its alternatives and approved with a reason (DECISIONS.md, T1–T13).
 3. **Prototype.** A clickable prototype of every state (empty, errors, checking, sending, success, server error) was approved before the build.
-4. **Plan.** Seven small pull requests, each with the tests it adds: setup, API layer, validation rules, UI components, form, submit flow, polish.
-5. **Build.** One small commit at a time, reviewed by Claude against the requirements, then by me, then the whole pull request again on GitHub. New behaviour came with its test, and a test counted only if it failed once its code was removed.
+4. **Plan.** Small pull requests, each with the tests it adds: setup, API layer, validation rules, UI components, form, submit flow.
+5. **Build.** One small commit at a time, reviewed by Claude against the requirements, then by me, then the whole pull request again on GitHub. New behaviour came with its test, and each new rule was checked by removing its code and seeing the test fail.
 6. **Outside review.** A separate AI agent reviewed the finished repository. Its findings were fixed or answered: no setup step, read-only fields while sending, unused cancel code removed, shorter DECISIONS.md.
