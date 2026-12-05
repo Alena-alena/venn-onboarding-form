@@ -74,6 +74,7 @@ describe('phone', () => {
     ['an unused exchange', '3060000000'],
     ['an area code starting with 1', '1306277610'],
     ['letters', 'abc'],
+    ['a formatted number', '(306) 277-6103'],
   ])('rejects %s as not Canadian', (_case, value) => {
     expect(errorOf(phoneSchema, value)).toBe(text.notCanadian);
   });

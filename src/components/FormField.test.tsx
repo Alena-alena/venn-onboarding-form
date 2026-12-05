@@ -1,10 +1,10 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { copies } from '../constants/copies';
 import { renderWithTheme } from '../test/renderWithTheme';
-import { COUNTRY_CODE } from '../utils/phone';
+import { CANADA_COUNTRY_CODE } from '../utils/phone';
 import { FormField } from './FormField';
 
 const { firstName, corporationNumber, phone } = copies;
@@ -18,20 +18,25 @@ describe('FormField', () => {
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
-  it('shows an error that is announced and tied to the input', () => {
-    renderWithTheme(<FormField label={firstName.label} error={firstName.required} />);
+  it('announces an error that appears later and ties it to the input', async () => {
+    const { rerender } = renderWithTheme(<FormField label={firstName.label} />);
+    const messages = screen.getByRole('status');
+
+    rerender(<FormField label={firstName.label} error={firstName.required} />);
 
     const input = screen.getByRole('textbox', { name: firstName.label });
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
-    expect(screen.getByText(firstName.required)).toHaveAttribute('aria-live', 'polite');
+    await waitFor(() => {
+      expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
+    });
+    expect(messages).toContainElement(screen.getByText(firstName.required));
   });
 
-  it('shows a status in a polite live region tied to the input', () => {
+  it('shows a status in the same live region, tied to the input', () => {
     const label = corporationNumber.label;
     const status = 'Checking';
     const { rerender } = renderWithTheme(<FormField label={label} />);
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/);
 
     rerender(<FormField label={label} status={status} />);
 
@@ -41,11 +46,13 @@ describe('FormField', () => {
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
-  it('shows fixed text in front of the input', () => {
-    renderWithTheme(<FormField label={phone.label} addon={COUNTRY_CODE} />);
+  it('shows fixed text in front of the input and reads it with the label', () => {
+    renderWithTheme(<FormField label={phone.label} addon={CANADA_COUNTRY_CODE} />);
 
-    expect(screen.getByText(COUNTRY_CODE)).toBeVisible();
-    expect(screen.getByRole('textbox', { name: phone.label })).toBeVisible();
+    expect(screen.getByText(CANADA_COUNTRY_CODE, { selector: '[aria-hidden]' })).toBeVisible();
+    expect(
+      screen.getByRole('textbox', { name: `${phone.label} ${CANADA_COUNTRY_CODE}` }),
+    ).toBeVisible();
   });
 
   it('passes a ref to the input', () => {

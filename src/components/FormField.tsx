@@ -1,4 +1,4 @@
-import { Box, Field, Input, InputGroup } from '@chakra-ui/react';
+import { Box, Field, Input, InputGroup, VisuallyHidden } from '@chakra-ui/react';
 import type { ComponentProps } from 'react';
 
 type FormFieldProps = ComponentProps<typeof Input> & {
@@ -11,10 +11,14 @@ type FormFieldProps = ComponentProps<typeof Input> & {
 export function FormField({ label, error, status, addon, ...inputProps }: FormFieldProps) {
   return (
     <Field.Root required invalid={Boolean(error)} gap="2">
-      <Field.Label fontWeight="medium">{label}</Field.Label>
+      <Field.Label fontWeight="medium">
+        {label}
+        {/* The addon is drawn outside the input, so screen readers hear it with the label instead. */}
+        {addon && <VisuallyHidden> {addon}</VisuallyHidden>}
+      </Field.Label>
       <InputGroup
         startElement={addon}
-        startElementProps={{ ps: '4', pe: '0', color: 'fg', fontSize: 'md' }}
+        startElementProps={{ ps: '4', pe: '0', color: 'fg', fontSize: 'md', 'aria-hidden': true }}
       >
         <Input
           h="control"
@@ -25,10 +29,10 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
           {...inputProps}
         />
       </InputGroup>
-      {/* One line is always reserved, so a one-line message doesn't move the form. */}
-      <Box minH="4" textStyle="xs">
+      {/* Always there, so a message that appears later is announced and doesn't move the form. */}
+      <Box minH="4" textStyle="xs" role="status">
         <Field.ErrorText>{error}</Field.ErrorText>
-        <Field.HelperText role="status">{status}</Field.HelperText>
+        <Field.HelperText>{status}</Field.HelperText>
       </Box>
     </Field.Root>
   );

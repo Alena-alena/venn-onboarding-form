@@ -1,17 +1,316 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { copies } from '../../constants/copies';
+import { server } from '../../test/server';
 import { renderWithTheme } from '../../test/renderWithTheme';
+import { CANADA_COUNTRY_CODE } from '../../utils/phone';
 import { OnboardingForm } from './OnboardingForm';
 
-describe('OnboardingForm', () => {
-  it.each([copies.firstName, copies.lastName, copies.phone, copies.corporationNumber])(
-    'shows the required $label field',
-    ({ label }) => {
-      renderWithTheme(<OnboardingForm />);
+const { firstName, lastName, phone, corporationNumber } = copies;
+// The phone field is named with the +1 in front of it, as a screen reader reads it.
+const phoneName = `${phone.label} ${CANADA_COUNTRY_CODE}`;
+const fields = [firstName, lastName, { ...phone, label: phoneName }, corporationNumber];
 
-      expect(screen.getByRole('textbox', { name: label })).toBeRequired();
-    },
-  );
+const renderForm = () => {
+  renderWithTheme(<OnboardingForm />);
+  return userEvent.setup();
+};
+
+describe('OnboardingForm', () => {
+  it.each(fields)('shows the required $label field', ({ label }) => {
+    renderForm();
+
+    expect(screen.getByRole('textbox', { name: label })).toBeRequired();
+  });
+
+  it('shows no error while the user is still in a field', async () => {
+    const user = renderForm();
+    const input = screen.getByRole('textbox', { name: firstName.label });
+
+    await user.type(input, 'A');
+    await user.clear(input);
+
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(screen.queryByText(firstName.required)).not.toBeInTheDocument();
+  });
+
+  it.each(fields)('shows "$required" when $label is left empty', async ({ label, required }) => {
+    const user = renderForm();
+    const input = screen.getByRole('textbox', { name: label });
+
+    await user.click(input);
+    await user.tab();
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription(new RegExp(required));
+  });
+
+  it('checks each field on its own blur only', async () => {
+    const user = renderForm();
+
+    await user.click(screen.getByRole('textbox', { name: firstName.label }));
+    await user.tab();
+
+    expect(screen.getByText(firstName.required)).toBeVisible();
+    expect(screen.queryByText(lastName.required)).not.toBeInTheDocument();
+  });
+
+  it('clears an error as soon as it is fixed, without another blur', async () => {
+    const user = renderForm();
+    const input = screen.getByRole('textbox', { name: corporationNumber.label });
+
+    await user.type(input, '12345678');
+    await user.tab();
+    expect(screen.getByText(corporationNumber.wrongLength)).toBeVisible();
+
+    await user.type(input, '9');
+
+    expect(screen.queryByText(corporationNumber.wrongLength)).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  describe('phone field', () => {
+    const getPhone = () => screen.getByRole<HTMLInputElement>('textbox', { name: phoneName });
+
+    it('formats the number while typing and ignores anything but digits', async () => {
+      const user = renderForm();
+
+      await user.type(getPhone(), '306a-277610399');
+
+      expect(getPhone()).toHaveValue('(306) 277-6103');
+    });
+
+    it.each(['+1 (306) 277-6103', '1 306 277 6103', '306.277.6103'])(
+      'formats a pasted %j without the country code',
+      async (pasted) => {
+        const user = renderForm();
+
+        await user.click(getPhone());
+        await user.paste(pasted);
+
+        expect(getPhone()).toHaveValue('(306) 277-6103');
+      },
+    );
+
+    it('keeps the caret after a digit typed in the middle', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '3062776103');
+
+      await user.type(getPhone(), '5', { initialSelectionStart: 6, initialSelectionEnd: 6 });
+
+      expect(getPhone()).toHaveValue('(306) 527-7610');
+      expect(getPhone()).toHaveProperty('selectionStart', 7);
+    });
+
+    it('removes a digit, not a bracket, with Backspace', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '306');
+      getPhone().setSelectionRange(5, 5);
+
+      await user.keyboard('{Backspace}');
+
+      expect(getPhone()).toHaveValue('(30)');
+    });
+
+    it('removes a digit, not a bracket or space, with Delete', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '3062');
+      getPhone().setSelectionRange(4, 4);
+
+      await user.keyboard('{Delete}');
+
+      expect(getPhone()).toHaveValue('(306)');
+    });
+
+    it('keeps an area code with a 1 in it when its first digit is deleted', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '4165551234');
+      getPhone().setSelectionRange(2, 2);
+
+      await user.keyboard('{Backspace}');
+
+      expect(getPhone()).toHaveValue('(165) 551-234');
+      expect(getPhone()).toHaveProperty('selectionStart', 0);
+    });
+
+    it('checks the digits, not the formatting, on blur', async () => {
+      const user = renderForm();
+
+      await user.type(getPhone(), '2125551234');
+      await user.tab();
+      expect(screen.getByText(phone.notCanadian)).toBeVisible();
+
+      await user.clear(getPhone());
+      await user.type(getPhone(), '3062776103');
+      expect(screen.queryByText(phone.notCanadian)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('corporation number check', () => {
+    const ENDPOINT = 'https://api.test/corporation-number/:number';
+    const getNumber = () => screen.getByRole('textbox', { name: corporationNumber.label });
+
+    // Fakes the check endpoint and records each number it is asked about.
+    const fakeApi = (answer: () => Response | Promise<Response>) => {
+      const calls: string[] = [];
+      server.use(
+        http.get(ENDPOINT, ({ params }) => {
+          calls.push(String(params.number));
+          return answer();
+        }),
+      );
+      return calls;
+    };
+    const valid = () => HttpResponse.json({ valid: true });
+    const invalid = () =>
+      HttpResponse.json({ valid: false, message: 'Invalid corporation number' }, { status: 404 });
+    const unreachable = () => HttpResponse.error();
+
+    // Lets a test decide when the fake API answers.
+    const holdAnswer = () => {
+      let send = () => {};
+      const sent = new Promise<void>((resolve) => (send = resolve));
+      return { send, sent };
+    };
+
+    // Changes the last digit, so the number stays 9 digits and no length error hides the check's message.
+    const changeLastDigit = (user: ReturnType<typeof userEvent.setup>, digit: string) =>
+      user.type(getNumber(), digit, { initialSelectionStart: 8, initialSelectionEnd: 9 });
+
+    it('checks 9 digits with the API once on blur, showing "Checking…" meanwhile', async () => {
+      const answer = holdAnswer();
+      const calls = fakeApi(async () => {
+        await answer.sent;
+        return valid();
+      });
+      const user = renderForm();
+
+      await user.type(getNumber(), '123456789');
+      expect(calls).toEqual([]);
+      await user.tab();
+      expect(screen.getByText(corporationNumber.checking)).toBeVisible();
+
+      answer.send();
+      await waitFor(() => {
+        expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
+      });
+      expect(calls).toEqual(['123456789']);
+      expect(getNumber()).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('never calls the API for a number that is not 9 digits', async () => {
+      const calls = fakeApi(valid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '12345678');
+      await user.tab();
+
+      expect(screen.getByText(corporationNumber.wrongLength)).toBeVisible();
+      expect(calls).toEqual([]);
+    });
+
+    it('shows "Invalid Corporation Number" when the API says so', async () => {
+      fakeApi(invalid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+
+      expect(await screen.findByText(corporationNumber.invalid)).toBeVisible();
+      expect(getNumber()).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('asks to try again when the API cannot be reached', async () => {
+      fakeApi(unreachable);
+      const user = renderForm();
+
+      await user.type(getNumber(), '123456789');
+      await user.tab();
+
+      expect(await screen.findByText(corporationNumber.unverified)).toBeVisible();
+    });
+
+    it('does not check the same number twice', async () => {
+      const calls = fakeApi(invalid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+      await screen.findByText(corporationNumber.invalid);
+      await user.click(getNumber());
+      await user.tab();
+
+      expect(calls).toEqual(['000000000']);
+    });
+
+    it('checks the same number again after the API could not be reached', async () => {
+      let reachable = false;
+      const calls = fakeApi(() => (reachable ? valid() : unreachable()));
+      const user = renderForm();
+      await user.type(getNumber(), '123456789');
+      await user.tab();
+      await screen.findByText(corporationNumber.unverified);
+
+      reachable = true;
+      await user.click(getNumber());
+      await user.tab();
+
+      await waitFor(() => {
+        expect(screen.queryByText(corporationNumber.unverified)).not.toBeInTheDocument();
+      });
+      expect(calls).toEqual(['123456789', '123456789']);
+    });
+
+    it.each([
+      ['an invalid', invalid, corporationNumber.invalid],
+      ['a failed', unreachable, corporationNumber.unverified],
+    ])(
+      'clears "Checking…" on edit and ignores %s late answer for the old number',
+      async (_, oldAnswer, text) => {
+        const answer = holdAnswer();
+        const calls = fakeApi(async () => {
+          await answer.sent;
+          return oldAnswer();
+        });
+        const user = renderForm();
+        await user.type(getNumber(), '000000000');
+        await user.tab();
+        expect(screen.getByText(corporationNumber.checking)).toBeVisible();
+
+        await changeLastDigit(user, '1');
+        expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
+        expect(calls).toHaveLength(1);
+
+        answer.send();
+        // Nothing should appear, so the test waits a moment for it instead of for a change.
+        await expect(screen.findByText(text, {}, { timeout: 300 })).rejects.toThrow();
+      },
+    );
+
+    it('ignores a failed old check after the number is edited back and checked again', async () => {
+      const oldAnswer = holdAnswer();
+      const newAnswer = holdAnswer();
+      const calls = fakeApi(async () => {
+        const isOldCheck = calls.length === 1;
+        await (isOldCheck ? oldAnswer.sent : newAnswer.sent);
+        return isOldCheck ? unreachable() : invalid();
+      });
+      const user = renderForm();
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+      await changeLastDigit(user, '1');
+      await changeLastDigit(user, '0');
+      await user.tab();
+      expect(calls).toEqual(['000000000', '000000000']);
+
+      oldAnswer.send();
+      newAnswer.send();
+
+      expect(await screen.findByText(corporationNumber.invalid)).toBeVisible();
+      expect(screen.queryByText(corporationNumber.unverified)).not.toBeInTheDocument();
+    });
+  });
 });
