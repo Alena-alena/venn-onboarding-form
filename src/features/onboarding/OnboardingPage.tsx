@@ -1,6 +1,7 @@
 import { Box, Heading } from '@chakra-ui/react';
 
 import { copies } from '../../constants/copies';
+import { OnboardingForm } from './OnboardingForm';
 
 export function OnboardingPage() {
   return (
@@ -8,15 +9,23 @@ export function OnboardingPage() {
       <Box
         maxW="card"
         mx="auto"
-        bg="brand.surface"
+        bg="bg.panel"
         border="sm"
-        borderColor="brand.cardLine"
+        borderColor="border.muted"
         borderRadius="card"
         p={{ base: 5, md: 8 }}
       >
-        <Heading as="h1" fontSize="title" lineHeight="title" fontWeight="normal" textAlign="center">
+        <Heading
+          as="h1"
+          fontSize="title"
+          lineHeight="title"
+          fontWeight="normal"
+          textAlign="center"
+          mb="6"
+        >
           {copies.title}
         </Heading>
+        <OnboardingForm />
       </Box>
     </Box>
   );
