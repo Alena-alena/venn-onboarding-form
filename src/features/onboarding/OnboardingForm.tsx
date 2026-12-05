@@ -2,7 +2,9 @@ import { SimpleGrid, Stack } from '@chakra-ui/react';
 import type { FocusEvent } from 'react';
 
 import { FormField } from '../../components/FormField';
+import { SubmitButton } from '../../components/SubmitButton';
 import { copies } from '../../constants/copies';
+import type { OnboardingValues } from '../../schemas/onboardingSchema';
 import {
   CANADA_COUNTRY_CODE,
   formatPhoneInput,
@@ -14,14 +16,20 @@ import { useOnboardingForm } from './useOnboardingForm';
 
 export function OnboardingForm() {
   const { firstName, lastName, phone, corporationNumber } = copies;
-  const { register, formState } = useOnboardingForm();
-  const { errors } = formState;
+  const { register, formState, handleSubmit, setFocus } = useOnboardingForm();
+  const { errors, isSubmitting } = formState;
   const corporationCheck = useCorporationCheck();
 
+  // Runs only when every field passes; React Hook Form focuses the first error itself.
+  async function onValid(values: OnboardingValues) {
+    const isNumberValid = await corporationCheck.isValid(values.corporationNumber);
+    if (!isNumberValid) setFocus('corporationNumber');
+  }
+
   return (
-    <Stack asChild gap="2.5">
-      <form noValidate>
-        <SimpleGrid columns={{ base: 1, sm: 2 }} columnGap="6" rowGap="2.5">
+    <Stack asChild gap="1.5">
+      <form noValidate onSubmit={handleSubmit(onValid)}>
+        <SimpleGrid columns={{ base: 1, sm: 2 }} columnGap="6" rowGap="1.5">
           <FormField
             label={firstName.label}
             error={errors.firstName?.message}
@@ -56,6 +64,7 @@ export function OnboardingForm() {
               corporationCheck.check(event.target.value),
           })}
         />
+        <SubmitButton loading={isSubmitting} />
       </form>
     </Stack>
   );

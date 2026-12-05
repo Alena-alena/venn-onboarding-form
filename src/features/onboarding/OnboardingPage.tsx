@@ -5,8 +5,17 @@ import { OnboardingForm } from './OnboardingForm';
 
 export function OnboardingPage() {
   return (
-    <Box as="main" minH="dvh" px={{ base: 4, md: 6 }} py={{ base: 7, md: 16 }}>
+    // On a phone the card stays at the top, so the keyboard doesn't move it.
+    <Box
+      as="main"
+      minH="dvh"
+      display={{ md: 'flex' }}
+      alignItems="center"
+      px={{ base: 4, md: 6 }}
+      py={{ base: 7, md: 16 }}
+    >
       <Box
+        w="full"
         maxW="card"
         mx="auto"
         bg="bg.panel"
@@ -21,7 +30,7 @@ export function OnboardingPage() {
           lineHeight="title"
           fontWeight="normal"
           textAlign="center"
-          mb="6"
+          mb="8"
         >
           {copies.title}
         </Heading>
