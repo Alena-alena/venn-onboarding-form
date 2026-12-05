@@ -10,7 +10,6 @@ type FormFieldProps = ComponentProps<typeof Input> & {
 
 export function FormField({ label, error, status, addon, ...inputProps }: FormFieldProps) {
   return (
-    // The message sits close to its input, so it reads as part of this field.
     <Field.Root required invalid={Boolean(error)} gap="1">
       <Field.Label fontWeight="medium" mb="1">
         {label}
