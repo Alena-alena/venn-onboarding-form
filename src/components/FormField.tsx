@@ -16,11 +16,18 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
         startElement={addon}
         startElementProps={{ ps: '4', pe: '0', color: 'fg', fontSize: 'md' }}
       >
-        <Input h="control" px="4" fontSize="md" borderRadius="field" {...inputProps} />
+        <Input
+          h="control"
+          ps={addon ? '10' : '4'}
+          pe="4"
+          fontSize="md"
+          borderRadius="field"
+          {...inputProps}
+        />
       </InputGroup>
       {/* One line is always reserved, so a one-line message doesn't move the form. */}
       <Box minH="4" textStyle="xs">
-        <Field.ErrorText role="alert">{error}</Field.ErrorText>
+        <Field.ErrorText>{error}</Field.ErrorText>
         <Field.HelperText role="status">{status}</Field.HelperText>
       </Box>
     </Field.Root>

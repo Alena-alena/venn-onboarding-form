@@ -57,7 +57,7 @@ src/
   features/onboarding/     the onboarding page and its form
   schemas/                 the form's Zod schema: field rules and the type sent to the API
   utils/phone.ts           phone number helpers: country code, Canadian check
-  test/                    test setup: jest-dom and the fake API
+  test/                    test setup: jest-dom, the fake API, the themed render helper
 ```
 
 ## Decisions

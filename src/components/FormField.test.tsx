@@ -24,7 +24,7 @@ describe('FormField', () => {
     const input = screen.getByRole('textbox', { name: firstName.label });
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
-    expect(screen.getByRole('alert')).toHaveTextContent(firstName.required);
+    expect(screen.getByText(firstName.required)).toHaveAttribute('aria-live', 'polite');
   });
 
   it('shows a status in a polite live region tied to the input', () => {
