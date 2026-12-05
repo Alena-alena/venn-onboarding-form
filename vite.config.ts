@@ -10,8 +10,23 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
-    // Chakra and React alone are over Vite's 500 kB default (DECISIONS T7).
-    build: { chunkSizeWarningLimit: 800 },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Libraries change less often than the app, so they stay cached between releases (DECISIONS T7).
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              {
+                name: 'chakra',
+                test: /node_modules[\\/](@chakra-ui|@ark-ui|@zag-js|@emotion|@pandacss)[\\/]/,
+              },
+              { name: 'vendor', test: /node_modules/ },
+            ],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
