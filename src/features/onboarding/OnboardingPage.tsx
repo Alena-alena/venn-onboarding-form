@@ -1,12 +1,24 @@
 import { Box, Heading } from '@chakra-ui/react';
+import { useState } from 'react';
 
 import { copies } from '../../constants/copies';
 import { OnboardingForm } from './OnboardingForm';
+import { SuccessView } from './SuccessView';
 
 export function OnboardingPage() {
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
   return (
-    <Box as="main" minH="dvh" px={{ base: 4, md: 6 }} py={{ base: 7, md: 16 }}>
+    <Box
+      as="main"
+      minH="dvh"
+      display={{ md: 'flex' }}
+      alignItems="center"
+      px={{ base: 4, md: 6 }}
+      py={{ base: 7, md: 16 }}
+    >
       <Box
+        w="full"
         maxW="card"
         mx="auto"
         bg="bg.panel"
@@ -21,11 +33,15 @@ export function OnboardingPage() {
           lineHeight="title"
           fontWeight="normal"
           textAlign="center"
-          mb="6"
+          mb="8"
         >
           {copies.title}
         </Heading>
-        <OnboardingForm />
+        {isSubmitted ? (
+          <SuccessView />
+        ) : (
+          <OnboardingForm onSubmitted={() => setIsSubmitted(true)} />
+        )}
       </Box>
     </Box>
   );

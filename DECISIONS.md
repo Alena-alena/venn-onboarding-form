@@ -2,7 +2,7 @@
 
 The choices made for this project and the reason for each. The task description (the PDF) is the source of truth. Where it is silent, the decision is ours and is marked as such.
 
-Status as of 5 Dec 2026: the repository contains the project setup, the API layer, the validation rules, the form's parts and its on-blur checks, including the corporation number's API check. Rows about submitting describe code that arrives in a later pull request.
+Status as of 5 Dec 2026: the repository contains the project setup, the API layer, the validation rules, the form's parts, its on-blur checks, including the corporation number's API check, the Submit button's check of every field, sending the form and the thank-you view.
 
 ## Tech stack
 

@@ -10,6 +10,7 @@ export function SubmitButton({ loading }: { loading: boolean }) {
       loadingText={copies.submit.sending}
       w="full"
       h="control"
+      mt="4"
       borderRadius="field"
       bg="bg.inverted"
       color="fg.inverted"
