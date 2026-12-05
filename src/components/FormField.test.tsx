@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { copies } from '../constants/copies';
 import { renderWithTheme } from '../test/renderWithTheme';
-import { COUNTRY_CODE } from '../utils/phone';
+import { CANADA_COUNTRY_CODE } from '../utils/phone';
 import { FormField } from './FormField';
 
 const { firstName, corporationNumber, phone } = copies;
@@ -42,9 +42,9 @@ describe('FormField', () => {
   });
 
   it('shows fixed text in front of the input', () => {
-    renderWithTheme(<FormField label={phone.label} addon={COUNTRY_CODE} />);
+    renderWithTheme(<FormField label={phone.label} addon={CANADA_COUNTRY_CODE} />);
 
-    expect(screen.getByText(COUNTRY_CODE)).toBeVisible();
+    expect(screen.getByText(CANADA_COUNTRY_CODE)).toBeVisible();
     expect(screen.getByRole('textbox', { name: phone.label })).toBeVisible();
   });
 

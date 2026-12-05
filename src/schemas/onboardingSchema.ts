@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { copies } from '../constants/copies';
-import { isCanadianNumber, withCountryCode } from '../utils/phone';
+import { isCanadianNumber, CANADA_PHONE_LENGTH, withCountryCode } from '../utils/phone';
 
 const MAX_NAME_LENGTH = 50;
 
@@ -19,6 +19,8 @@ export const corporationNumberSchema = z
 export const phoneSchema = z
   .string()
   .min(1, { error: copies.phone.required, abort: true })
+  .length(CANADA_PHONE_LENGTH, copies.phone.notCanadian)
+  .regex(/^\d+$/, copies.phone.notCanadian)
   .refine(isCanadianNumber, copies.phone.notCanadian)
   .transform(withCountryCode);
 

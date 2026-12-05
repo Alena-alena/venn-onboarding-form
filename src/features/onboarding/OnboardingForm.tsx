@@ -2,7 +2,12 @@ import { SimpleGrid, Stack } from '@chakra-ui/react';
 
 import { FormField } from '../../components/FormField';
 import { copies } from '../../constants/copies';
-import { COUNTRY_CODE } from '../../utils/phone';
+import {
+  CANADA_COUNTRY_CODE,
+  formatPhoneInput,
+  skipFormattingOnDelete,
+  toPhoneDigits,
+} from '../../utils/phone';
 import { useOnboardingForm } from './useOnboardingForm';
 
 export function OnboardingForm() {
@@ -30,10 +35,11 @@ export function OnboardingForm() {
         <FormField
           label={phone.label}
           error={errors.phone?.message}
-          addon={COUNTRY_CODE}
+          addon={CANADA_COUNTRY_CODE}
           type="tel"
           autoComplete="tel-national"
-          {...register('phone')}
+          {...register('phone', { setValueAs: toPhoneDigits, onChange: formatPhoneInput })}
+          onKeyDown={skipFormattingOnDelete}
         />
         <FormField
           label={corporationNumber.label}

@@ -66,4 +66,81 @@ describe('OnboardingForm', () => {
     expect(screen.queryByText(corporationNumber.wrongLength)).not.toBeInTheDocument();
     expect(input).not.toHaveAttribute('aria-invalid');
   });
+
+  describe('phone field', () => {
+    const getPhone = () => screen.getByRole<HTMLInputElement>('textbox', { name: phone.label });
+
+    it('formats the number while typing and ignores anything but digits', async () => {
+      const user = renderForm();
+
+      await user.type(getPhone(), '306a-277610399');
+
+      expect(getPhone()).toHaveValue('(306) 277-6103');
+    });
+
+    it.each(['+1 (306) 277-6103', '1 306 277 6103', '306.277.6103'])(
+      'formats a pasted %j without the country code',
+      async (pasted) => {
+        const user = renderForm();
+
+        await user.click(getPhone());
+        await user.paste(pasted);
+
+        expect(getPhone()).toHaveValue('(306) 277-6103');
+      },
+    );
+
+    it('keeps the caret after a digit typed in the middle', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '3062776103');
+
+      await user.type(getPhone(), '5', { initialSelectionStart: 6, initialSelectionEnd: 6 });
+
+      expect(getPhone()).toHaveValue('(306) 527-7610');
+      expect(getPhone()).toHaveProperty('selectionStart', 7);
+    });
+
+    it('removes a digit, not a bracket, with Backspace', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '306');
+      getPhone().setSelectionRange(5, 5);
+
+      await user.keyboard('{Backspace}');
+
+      expect(getPhone()).toHaveValue('(30)');
+    });
+
+    it('removes a digit, not a bracket or space, with Delete', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '3062');
+      getPhone().setSelectionRange(4, 4);
+
+      await user.keyboard('{Delete}');
+
+      expect(getPhone()).toHaveValue('(306)');
+    });
+
+    it('keeps an area code with a 1 in it when its first digit is deleted', async () => {
+      const user = renderForm();
+      await user.type(getPhone(), '4165551234');
+      getPhone().setSelectionRange(2, 2);
+
+      await user.keyboard('{Backspace}');
+
+      expect(getPhone()).toHaveValue('(165) 551-234');
+      expect(getPhone()).toHaveProperty('selectionStart', 0);
+    });
+
+    it('checks the digits, not the formatting, on blur', async () => {
+      const user = renderForm();
+
+      await user.type(getPhone(), '2125551234');
+      await user.tab();
+      expect(screen.getByText(phone.notCanadian)).toBeVisible();
+
+      await user.clear(getPhone());
+      await user.type(getPhone(), '3062776103');
+      expect(screen.queryByText(phone.notCanadian)).not.toBeInTheDocument();
+    });
+  });
 });
