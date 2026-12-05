@@ -493,24 +493,29 @@ describe('OnboardingForm', () => {
       expect(onSubmitted).not.toHaveBeenCalled();
     });
 
-    it('sends nothing when the number is edited while its check is on its way', async () => {
+    it('locks every field from submit until it ends', async () => {
       const answer = holdAnswer();
       fakeApi(async () => {
         await answer.sent;
         return valid();
       });
-      const bodies = fakeSubmit(accepted);
+      fakeSubmit(() => HttpResponse.json({ message: 'Invalid phone number' }, { status: 400 }));
       const user = renderForm();
       await fillForm(user, '123456789');
       await submit(user);
 
       await user.type(getNumber(), '{Backspace}0');
-      answer.send();
 
-      await waitFor(() => {
-        expect(submitButton()).toBeEnabled();
+      expect(getNumber()).toHaveValue('123456789');
+      screen.getAllByRole('textbox').forEach((field) => {
+        expect(field).toHaveAttribute('readonly');
       });
-      expect(bodies).toEqual([]);
+
+      answer.send();
+      await screen.findByRole('alert');
+      screen.getAllByRole('textbox').forEach((field) => {
+        expect(field).not.toHaveAttribute('readonly');
+      });
     });
   });
 });

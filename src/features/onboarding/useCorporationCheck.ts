@@ -52,9 +52,7 @@ export function useCorporationCheck() {
   async function isValid(numberToCheck: string) {
     check(numberToCheck);
     const latest = latestCheck.current;
-    if (latest?.number !== numberToCheck) return false;
-    // Edited while waiting: the answer is for a number no longer in the field.
-    return (await latest.isValid) && latestCheck.current === latest;
+    return latest?.number === numberToCheck && (await latest.isValid);
   }
 
   return { check, isValid, reset, ...message };

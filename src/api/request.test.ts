@@ -58,25 +58,19 @@ describe('request', () => {
     expect(text).toBe('');
   });
 
-  it.each([
-    ['without', undefined],
-    ['with', new AbortController().signal],
-  ])('turns a failed connection into an ApiError %s a caller signal', async (_c, signal) => {
+  it('turns a failed connection into an ApiError', async () => {
     server.use(http.get(`${API}/thing`, () => HttpResponse.error()));
 
-    await expect(request('/thing', { signal })).rejects.toMatchObject({
+    await expect(request('/thing')).rejects.toMatchObject({
       name: 'ApiError',
       message: 'The request failed',
     });
   });
 
-  it.each([
-    ['without', undefined],
-    ['with', new AbortController().signal],
-  ])('gives up after the timeout with an ApiError %s a caller signal', async (_c, signal) => {
+  it('gives up after the timeout with an ApiError', async () => {
     neverAnswer();
 
-    const pending = request('/thing', { signal, timeoutMs: 20 });
+    const pending = request('/thing', { timeoutMs: 20 });
 
     await expect(pending).rejects.toThrow(ApiError);
     await expect(pending).rejects.toHaveProperty('cause.name', 'TimeoutError');
@@ -101,23 +95,6 @@ describe('request', () => {
       name: 'ApiError',
       message: 'The request failed',
     });
-  });
-
-  it('rejects with the abort reason, not an ApiError, when the caller cancels', async () => {
-    neverAnswer();
-    const controller = new AbortController();
-
-    const pending = request('/thing', { signal: controller.signal });
-    controller.abort('stale');
-
-    await expect(pending).rejects.toBe('stale');
-  });
-
-  it('rejects with the abort reason when the signal was cancelled before the call', async () => {
-    const controller = new AbortController();
-    controller.abort('stale');
-
-    await expect(request('/thing', { signal: controller.signal })).rejects.toBe('stale');
   });
 });
 

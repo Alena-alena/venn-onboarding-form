@@ -12,7 +12,7 @@ export interface Config {
 export function readConfig(env: Record<string, unknown>): Config {
   const result = envSchema.safeParse(env);
   if (!result.success) {
-    throw new Error('VITE_API_BASE_URL is missing or invalid. Copy .env.example to .env.');
+    throw new Error('VITE_API_BASE_URL is missing or invalid. Set it in .env.');
   }
   return { apiBaseUrl: result.data.VITE_API_BASE_URL };
 }

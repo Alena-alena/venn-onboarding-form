@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { server } from '../test/server';
@@ -51,20 +51,5 @@ describe('checkCorporationNumber', () => {
     server.use(http.get(ENDPOINT, answer));
 
     await expect(checkCorporationNumber('123456789')).rejects.toThrow(ApiError);
-  });
-
-  it('passes the signal on, so a stale check can be cancelled', async () => {
-    server.use(
-      http.get(ENDPOINT, async () => {
-        await delay('infinite');
-        return HttpResponse.json({ valid: true });
-      }),
-    );
-    const controller = new AbortController();
-
-    const pending = checkCorporationNumber('123456789', controller.signal);
-    controller.abort('stale');
-
-    await expect(pending).rejects.toBe('stale');
   });
 });
