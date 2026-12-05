@@ -56,7 +56,7 @@ src/
   theme/                   Chakra UI system: fonts, colours, sizes
   features/onboarding/     the onboarding page and its form
   schemas/                 the form's Zod schema: field rules and the type sent to the API
-  utils/phone.ts           phone number helpers: country code, Canadian check
+  utils/phone.ts           phone number helpers: format while typing, country code, Canadian check
   test/                    test setup: jest-dom, the fake API, the themed render helper
 ```
 

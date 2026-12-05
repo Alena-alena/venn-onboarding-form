@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { copies } from '../../constants/copies';
@@ -167,10 +167,23 @@ describe('OnboardingForm', () => {
     const valid = () => HttpResponse.json({ valid: true });
     const invalid = () =>
       HttpResponse.json({ valid: false, message: 'Invalid corporation number' }, { status: 404 });
+    const unreachable = () => HttpResponse.error();
+
+    // Lets a test decide when the fake API answers.
+    const holdAnswer = () => {
+      let send = () => {};
+      const sent = new Promise<void>((resolve) => (send = resolve));
+      return { send, sent };
+    };
+
+    // Changes the last digit, so the number stays 9 digits and no length error hides the check's message.
+    const changeLastDigit = (user: ReturnType<typeof userEvent.setup>, digit: string) =>
+      user.type(getNumber(), digit, { initialSelectionStart: 8, initialSelectionEnd: 9 });
 
     it('checks 9 digits with the API once on blur, showing "Checking…" meanwhile', async () => {
+      const answer = holdAnswer();
       const calls = fakeApi(async () => {
-        await delay(100);
+        await answer.sent;
         return valid();
       });
       const user = renderForm();
@@ -178,8 +191,9 @@ describe('OnboardingForm', () => {
       await user.type(getNumber(), '123456789');
       expect(calls).toEqual([]);
       await user.tab();
-
       expect(screen.getByText(corporationNumber.checking)).toBeVisible();
+
+      answer.send();
       await waitFor(() => {
         expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
       });
@@ -210,7 +224,7 @@ describe('OnboardingForm', () => {
     });
 
     it('asks to try again when the API cannot be reached', async () => {
-      fakeApi(() => HttpResponse.error());
+      fakeApi(unreachable);
       const user = renderForm();
 
       await user.type(getNumber(), '123456789');
@@ -234,7 +248,7 @@ describe('OnboardingForm', () => {
 
     it('checks the same number again after the API could not be reached', async () => {
       let reachable = false;
-      const calls = fakeApi(() => (reachable ? valid() : HttpResponse.error()));
+      const calls = fakeApi(() => (reachable ? valid() : unreachable()));
       const user = renderForm();
       await user.type(getNumber(), '123456789');
       await user.tab();
@@ -252,28 +266,51 @@ describe('OnboardingForm', () => {
 
     it.each([
       ['an invalid', invalid, corporationNumber.invalid],
-      ['a failed', () => HttpResponse.error(), corporationNumber.unverified],
+      ['a failed', unreachable, corporationNumber.unverified],
     ])(
       'clears "Checking…" on edit and ignores %s late answer for the old number',
-      async (_, answer, text) => {
-        let sendOldAnswer = () => {};
-        const oldAnswerSent = new Promise<void>((resolve) => (sendOldAnswer = resolve));
-        fakeApi(async () => {
-          await oldAnswerSent;
-          return answer();
+      async (_, oldAnswer, text) => {
+        const answer = holdAnswer();
+        const calls = fakeApi(async () => {
+          await answer.sent;
+          return oldAnswer();
         });
         const user = renderForm();
         await user.type(getNumber(), '000000000');
         await user.tab();
         expect(screen.getByText(corporationNumber.checking)).toBeVisible();
 
-        // Still 9 digits after the edit, so no length error can hide the check's message.
-        await user.type(getNumber(), '1', { initialSelectionStart: 8, initialSelectionEnd: 9 });
+        await changeLastDigit(user, '1');
         expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
+        expect(calls).toHaveLength(1);
 
-        sendOldAnswer();
+        answer.send();
+        // Nothing should appear, so the test waits a moment for it instead of for a change.
         await expect(screen.findByText(text, {}, { timeout: 300 })).rejects.toThrow();
       },
     );
+
+    it('ignores a failed old check after the number is edited back and checked again', async () => {
+      const oldAnswer = holdAnswer();
+      const newAnswer = holdAnswer();
+      const calls = fakeApi(async () => {
+        const isOldCheck = calls.length === 1;
+        await (isOldCheck ? oldAnswer.sent : newAnswer.sent);
+        return isOldCheck ? unreachable() : invalid();
+      });
+      const user = renderForm();
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+      await changeLastDigit(user, '1');
+      await changeLastDigit(user, '0');
+      await user.tab();
+      expect(calls).toEqual(['000000000', '000000000']);
+
+      oldAnswer.send();
+      newAnswer.send();
+
+      expect(await screen.findByText(corporationNumber.invalid)).toBeVisible();
+      expect(screen.queryByText(corporationNumber.unverified)).not.toBeInTheDocument();
+    });
   });
 });

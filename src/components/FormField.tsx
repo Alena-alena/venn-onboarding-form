@@ -30,9 +30,9 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
         />
       </InputGroup>
       {/* Always there, so a message that appears later is announced and doesn't move the form. */}
-      <Box minH="4" textStyle="xs" aria-live="polite">
+      <Box minH="4" textStyle="xs" role="status">
         <Field.ErrorText>{error}</Field.ErrorText>
-        <Field.HelperText role="status">{status}</Field.HelperText>
+        <Field.HelperText>{status}</Field.HelperText>
       </Box>
     </Field.Root>
   );

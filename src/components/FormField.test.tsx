@@ -20,7 +20,7 @@ describe('FormField', () => {
 
   it('announces an error that appears later and ties it to the input', async () => {
     const { rerender } = renderWithTheme(<FormField label={firstName.label} />);
-    const messages = screen.getByRole('status').parentElement;
+    const messages = screen.getByRole('status');
 
     rerender(<FormField label={firstName.label} error={firstName.required} />);
 
@@ -29,15 +29,14 @@ describe('FormField', () => {
     await waitFor(() => {
       expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
     });
-    expect(messages).toHaveAttribute('aria-live', 'polite');
     expect(messages).toContainElement(screen.getByText(firstName.required));
   });
 
-  it('shows a status in a polite live region tied to the input', () => {
+  it('shows a status in the same live region, tied to the input', () => {
     const label = corporationNumber.label;
     const status = 'Checking';
     const { rerender } = renderWithTheme(<FormField label={label} />);
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/);
 
     rerender(<FormField label={label} status={status} />);
 

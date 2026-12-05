@@ -10,29 +10,31 @@ const isNineDigits = (value: string) => corporationNumberSchema.safeParse(value)
 
 export function useCorporationCheck() {
   const [message, setMessage] = useState<{ status?: string; error?: string }>({});
-  // The number checked last: leaving the field again doesn't repeat it, and an older answer is ignored.
-  const checkedNumber = useRef<string>(null);
+  // The latest check: its number isn't checked again, and older checks' answers are ignored.
+  const latestCheck = useRef<{ number: string }>(null);
 
   function reset() {
-    checkedNumber.current = null;
+    latestCheck.current = null;
     setMessage({});
   }
 
   function check(numberToCheck: string) {
-    if (numberToCheck === checkedNumber.current || !isNineDigits(numberToCheck)) return;
+    if (numberToCheck === latestCheck.current?.number || !isNineDigits(numberToCheck)) return;
 
-    checkedNumber.current = numberToCheck;
+    // A new object for every check, so two checks of the same number are still told apart.
+    const thisCheck = { number: numberToCheck };
+    latestCheck.current = thisCheck;
     setMessage({ status: checking });
 
-    const isNumberUnchanged = () => checkedNumber.current === numberToCheck;
+    const isLatestCheck = () => latestCheck.current === thisCheck;
     checkCorporationNumber(numberToCheck).then(
       (valid) => {
-        if (isNumberUnchanged()) setMessage(valid ? {} : { error: invalid });
+        if (isLatestCheck()) setMessage(valid ? {} : { error: invalid });
       },
       () => {
-        if (!isNumberUnchanged()) return;
+        if (!isLatestCheck()) return;
         // Forgotten, so the next blur tries again.
-        checkedNumber.current = null;
+        latestCheck.current = null;
         setMessage({ error: unverified });
       },
     );
