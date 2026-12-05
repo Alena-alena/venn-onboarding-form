@@ -1,8 +1,10 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { copies } from '../../constants/copies';
+import { server } from '../../test/server';
 import { renderWithTheme } from '../../test/renderWithTheme';
 import { CANADA_COUNTRY_CODE } from '../../utils/phone';
 import { OnboardingForm } from './OnboardingForm';
@@ -145,5 +147,133 @@ describe('OnboardingForm', () => {
       await user.type(getPhone(), '3062776103');
       expect(screen.queryByText(phone.notCanadian)).not.toBeInTheDocument();
     });
+  });
+
+  describe('corporation number check', () => {
+    const ENDPOINT = 'https://api.test/corporation-number/:number';
+    const getNumber = () => screen.getByRole('textbox', { name: corporationNumber.label });
+
+    // Fakes the check endpoint and records each number it is asked about.
+    const fakeApi = (answer: () => Response | Promise<Response>) => {
+      const calls: string[] = [];
+      server.use(
+        http.get(ENDPOINT, ({ params }) => {
+          calls.push(String(params.number));
+          return answer();
+        }),
+      );
+      return calls;
+    };
+    const valid = () => HttpResponse.json({ valid: true });
+    const invalid = () =>
+      HttpResponse.json({ valid: false, message: 'Invalid corporation number' }, { status: 404 });
+
+    it('checks 9 digits with the API once on blur, showing "Checking…" meanwhile', async () => {
+      const calls = fakeApi(async () => {
+        await delay(100);
+        return valid();
+      });
+      const user = renderForm();
+
+      await user.type(getNumber(), '123456789');
+      expect(calls).toEqual([]);
+      await user.tab();
+
+      expect(screen.getByText(corporationNumber.checking)).toBeVisible();
+      await waitFor(() => {
+        expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
+      });
+      expect(calls).toEqual(['123456789']);
+      expect(getNumber()).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('never calls the API for a number that is not 9 digits', async () => {
+      const calls = fakeApi(valid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '12345678');
+      await user.tab();
+
+      expect(screen.getByText(corporationNumber.wrongLength)).toBeVisible();
+      expect(calls).toEqual([]);
+    });
+
+    it('shows "Invalid Corporation Number" when the API says so', async () => {
+      fakeApi(invalid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+
+      expect(await screen.findByText(corporationNumber.invalid)).toBeVisible();
+      expect(getNumber()).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('asks to try again when the API cannot be reached', async () => {
+      fakeApi(() => HttpResponse.error());
+      const user = renderForm();
+
+      await user.type(getNumber(), '123456789');
+      await user.tab();
+
+      expect(await screen.findByText(corporationNumber.unverified)).toBeVisible();
+    });
+
+    it('does not check the same number twice', async () => {
+      const calls = fakeApi(invalid);
+      const user = renderForm();
+
+      await user.type(getNumber(), '000000000');
+      await user.tab();
+      await screen.findByText(corporationNumber.invalid);
+      await user.click(getNumber());
+      await user.tab();
+
+      expect(calls).toEqual(['000000000']);
+    });
+
+    it('checks the same number again after the API could not be reached', async () => {
+      let reachable = false;
+      const calls = fakeApi(() => (reachable ? valid() : HttpResponse.error()));
+      const user = renderForm();
+      await user.type(getNumber(), '123456789');
+      await user.tab();
+      await screen.findByText(corporationNumber.unverified);
+
+      reachable = true;
+      await user.click(getNumber());
+      await user.tab();
+
+      await waitFor(() => {
+        expect(screen.queryByText(corporationNumber.unverified)).not.toBeInTheDocument();
+      });
+      expect(calls).toEqual(['123456789', '123456789']);
+    });
+
+    it.each([
+      ['an invalid', invalid, corporationNumber.invalid],
+      ['a failed', () => HttpResponse.error(), corporationNumber.unverified],
+    ])(
+      'clears "Checking…" on edit and ignores %s late answer for the old number',
+      async (_, answer, text) => {
+        let sendOldAnswer = () => {};
+        const oldAnswerSent = new Promise<void>((resolve) => (sendOldAnswer = resolve));
+        fakeApi(async () => {
+          await oldAnswerSent;
+          return answer();
+        });
+        const user = renderForm();
+        await user.type(getNumber(), '000000000');
+        await user.tab();
+        expect(screen.getByText(corporationNumber.checking)).toBeVisible();
+
+        // Still 9 digits after the edit, so no length error can hide the check's message.
+        await user.type(getNumber(), '1', { initialSelectionStart: 8, initialSelectionEnd: 9 });
+        expect(screen.queryByText(corporationNumber.checking)).not.toBeInTheDocument();
+
+        sendOldAnswer();
+        await expect(screen.findByText(text, {}, { timeout: 300 })).rejects.toThrow();
+      },
+    );
   });
 });

@@ -2,7 +2,7 @@
 
 A one-step onboarding form built for Venn's front-end take-home task: first name, last name, Canadian phone number and corporation number.
 
-> Status: the project setup, the API layer, the validation rules and the form are in. Each field is checked when it loses focus; the corporation number's API check and submitting arrive in later pull requests.
+> Status: the project setup, the API layer, the validation rules and the form are in. Each field is checked when it loses focus, and the corporation number is then checked with the API; submitting arrives in a later pull request.
 
 ## Stack
 

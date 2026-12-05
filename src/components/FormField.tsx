@@ -29,8 +29,8 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
           {...inputProps}
         />
       </InputGroup>
-      {/* One line is always reserved, so a one-line message doesn't move the form. */}
-      <Box minH="4" textStyle="xs">
+      {/* Always there, so a message that appears later is announced and doesn't move the form. */}
+      <Box minH="4" textStyle="xs" aria-live="polite">
         <Field.ErrorText>{error}</Field.ErrorText>
         <Field.HelperText role="status">{status}</Field.HelperText>
       </Box>

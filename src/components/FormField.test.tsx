@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -18,13 +18,19 @@ describe('FormField', () => {
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
-  it('shows an error that is announced and tied to the input', () => {
-    renderWithTheme(<FormField label={firstName.label} error={firstName.required} />);
+  it('announces an error that appears later and ties it to the input', async () => {
+    const { rerender } = renderWithTheme(<FormField label={firstName.label} />);
+    const messages = screen.getByRole('status').parentElement;
+
+    rerender(<FormField label={firstName.label} error={firstName.required} />);
 
     const input = screen.getByRole('textbox', { name: firstName.label });
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
-    expect(screen.getByText(firstName.required)).toHaveAttribute('aria-live', 'polite');
+    await waitFor(() => {
+      expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
+    });
+    expect(messages).toHaveAttribute('aria-live', 'polite');
+    expect(messages).toContainElement(screen.getByText(firstName.required));
   });
 
   it('shows a status in a polite live region tied to the input', () => {

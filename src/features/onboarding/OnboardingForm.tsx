@@ -1,4 +1,5 @@
 import { SimpleGrid, Stack } from '@chakra-ui/react';
+import type { FocusEvent } from 'react';
 
 import { FormField } from '../../components/FormField';
 import { copies } from '../../constants/copies';
@@ -8,12 +9,14 @@ import {
   skipFormattingOnDelete,
   toPhoneDigits,
 } from '../../utils/phone';
+import { useCorporationCheck } from './useCorporationCheck';
 import { useOnboardingForm } from './useOnboardingForm';
 
 export function OnboardingForm() {
   const { firstName, lastName, phone, corporationNumber } = copies;
   const { register, formState } = useOnboardingForm();
   const { errors } = formState;
+  const corporationCheck = useCorporationCheck();
 
   return (
     <Stack asChild gap="2.5">
@@ -43,10 +46,15 @@ export function OnboardingForm() {
         />
         <FormField
           label={corporationNumber.label}
-          error={errors.corporationNumber?.message}
+          error={errors.corporationNumber?.message ?? corporationCheck.error}
+          status={corporationCheck.status}
           inputMode="numeric"
           autoComplete="off"
-          {...register('corporationNumber')}
+          {...register('corporationNumber', {
+            onChange: corporationCheck.reset,
+            onBlur: (event: FocusEvent<HTMLInputElement>) =>
+              corporationCheck.check(event.target.value),
+          })}
         />
       </form>
     </Stack>

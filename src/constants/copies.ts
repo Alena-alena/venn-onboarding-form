@@ -19,6 +19,9 @@ export const copies = {
     label: 'Corporation Number',
     required: 'Corporation number is required',
     wrongLength: 'Corporation number must be 9 digits',
+    checking: 'Checking…',
+    invalid: 'Invalid Corporation Number',
+    unverified: "Couldn't verify the number, please try again",
   },
   submit: {
     label: 'Submit',
