@@ -41,12 +41,14 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
             label={firstName.label}
             error={errors.firstName?.message}
             autoComplete="given-name"
+            readOnly={isSubmitting}
             {...register('firstName')}
           />
           <FormField
             label={lastName.label}
             error={errors.lastName?.message}
             autoComplete="family-name"
+            readOnly={isSubmitting}
             {...register('lastName')}
           />
         </SimpleGrid>
@@ -56,6 +58,7 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
           addon={CANADA_COUNTRY_CODE}
           type="tel"
           autoComplete="tel-national"
+          readOnly={isSubmitting}
           {...register('phone', { setValueAs: toPhoneDigits, onChange: formatPhoneInput })}
           onKeyDown={skipFormattingOnDelete}
         />
@@ -65,6 +68,7 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
           status={corporationCheck.status}
           inputMode="numeric"
           autoComplete="off"
+          readOnly={isSubmitting}
           {...register('corporationNumber', {
             onChange: corporationCheck.reset,
             onBlur: (event: FocusEvent<HTMLInputElement>) =>
