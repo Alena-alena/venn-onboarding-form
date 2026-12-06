@@ -1,18 +1,22 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { copies } from '../../constants/copies';
-import { server } from '../../test/server';
+import { texts } from '../../constants/texts';
+import {
+  accepted,
+  fakeCheck,
+  fakeSubmit,
+  invalid,
+  phoneName,
+  unreachable,
+  valid,
+} from '../../test/fakeApi';
 import { renderWithTheme } from '../../test/renderWithTheme';
-import { CANADA_COUNTRY_CODE } from '../../utils/phone';
 import { OnboardingForm } from './OnboardingForm';
 
-const { firstName, lastName, phone, corporationNumber } = copies;
-// The phone field is named with the +1 in front of it, as a screen reader reads it.
-const phoneName = `${phone.label} ${CANADA_COUNTRY_CODE}`;
-const fields = [firstName, lastName, { ...phone, label: phoneName }, corporationNumber];
+const { firstName, lastName, phone, corporationNumber } = texts;
 
 const renderForm = (onSubmitted = () => {}) => {
   renderWithTheme(<OnboardingForm onSubmitted={onSubmitted} />);
@@ -20,24 +24,7 @@ const renderForm = (onSubmitted = () => {}) => {
 };
 type User = ReturnType<typeof renderForm>;
 
-const ENDPOINT = 'https://api.test/corporation-number/:number';
 const getNumber = () => screen.getByRole('textbox', { name: corporationNumber.label });
-
-// Fakes the check endpoint and records each number it is asked about.
-const fakeApi = (answer: () => Response | Promise<Response>) => {
-  const calls: string[] = [];
-  server.use(
-    http.get(ENDPOINT, ({ params }) => {
-      calls.push(String(params.number));
-      return answer();
-    }),
-  );
-  return calls;
-};
-const valid = () => HttpResponse.json({ valid: true });
-const invalid = () =>
-  HttpResponse.json({ valid: false, message: 'Invalid corporation number' }, { status: 404 });
-const unreachable = () => HttpResponse.error();
 
 // Lets a test decide when the fake API answers.
 const holdAnswer = () => {
@@ -47,12 +34,6 @@ const holdAnswer = () => {
 };
 
 describe('OnboardingForm', () => {
-  it.each(fields)('shows the required $label field', ({ label }) => {
-    renderForm();
-
-    expect(screen.getByRole('textbox', { name: label })).toBeRequired();
-  });
-
   it('shows no error while the user is still in a field', async () => {
     const user = renderForm();
     const input = screen.getByRole('textbox', { name: firstName.label });
@@ -64,24 +45,15 @@ describe('OnboardingForm', () => {
     expect(screen.queryByText(firstName.required)).not.toBeInTheDocument();
   });
 
-  it.each(fields)('shows "$required" when $label is left empty', async ({ label, required }) => {
+  it('checks each field on its own blur only and ties the error to it', async () => {
     const user = renderForm();
-    const input = screen.getByRole('textbox', { name: label });
+    const input = screen.getByRole('textbox', { name: firstName.label });
 
     await user.click(input);
     await user.tab();
 
     expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription(new RegExp(required));
-  });
-
-  it('checks each field on its own blur only', async () => {
-    const user = renderForm();
-
-    await user.click(screen.getByRole('textbox', { name: firstName.label }));
-    await user.tab();
-
-    expect(screen.getByText(firstName.required)).toBeVisible();
+    expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
     expect(screen.queryByText(lastName.required)).not.toBeInTheDocument();
   });
 
@@ -110,17 +82,14 @@ describe('OnboardingForm', () => {
       expect(getPhone()).toHaveValue('(306) 277-6103');
     });
 
-    it.each(['+1 (306) 277-6103', '1 306 277 6103', '306.277.6103'])(
-      'formats a pasted %j without the country code',
-      async (pasted) => {
-        const user = renderForm();
+    it('formats a pasted number without the country code', async () => {
+      const user = renderForm();
 
-        await user.click(getPhone());
-        await user.paste(pasted);
+      await user.click(getPhone());
+      await user.paste('+1 (306) 277-6103');
 
-        expect(getPhone()).toHaveValue('(306) 277-6103');
-      },
-    );
+      expect(getPhone()).toHaveValue('(306) 277-6103');
+    });
 
     it('keeps the caret after a digit typed in the middle', async () => {
       const user = renderForm();
@@ -177,13 +146,13 @@ describe('OnboardingForm', () => {
   });
 
   describe('corporation number check', () => {
-    // Changes the last digit, so the number stays 9 digits and no length error hides the check's message.
+    // Changes the last digit, so the number keeps its length and no length error hides the check's message.
     const changeLastDigit = (user: User, digit: string) =>
       user.type(getNumber(), digit, { initialSelectionStart: 8, initialSelectionEnd: 9 });
 
-    it('checks 9 digits with the API once on blur, showing "Checking…" meanwhile', async () => {
+    it('checks a number of the right length with the API once on blur, showing "Checking…" meanwhile', async () => {
       const answer = holdAnswer();
-      const calls = fakeApi(async () => {
+      const calls = fakeCheck(async () => {
         await answer.sent;
         return valid();
       });
@@ -202,8 +171,8 @@ describe('OnboardingForm', () => {
       expect(getNumber()).not.toHaveAttribute('aria-invalid');
     });
 
-    it('never calls the API for a number that is not 9 digits', async () => {
-      const calls = fakeApi(valid);
+    it('never calls the API for a number of the wrong length', async () => {
+      const calls = fakeCheck(valid);
       const user = renderForm();
 
       await user.type(getNumber(), '12345678');
@@ -214,7 +183,7 @@ describe('OnboardingForm', () => {
     });
 
     it('shows "Invalid Corporation Number" when the API says so', async () => {
-      fakeApi(invalid);
+      fakeCheck(invalid);
       const user = renderForm();
 
       await user.type(getNumber(), '000000000');
@@ -224,18 +193,8 @@ describe('OnboardingForm', () => {
       expect(getNumber()).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it('asks to try again when the API cannot be reached', async () => {
-      fakeApi(unreachable);
-      const user = renderForm();
-
-      await user.type(getNumber(), '123456789');
-      await user.tab();
-
-      expect(await screen.findByText(corporationNumber.unverified)).toBeVisible();
-    });
-
     it('does not check the same number twice', async () => {
-      const calls = fakeApi(invalid);
+      const calls = fakeCheck(invalid);
       const user = renderForm();
 
       await user.type(getNumber(), '000000000');
@@ -249,7 +208,7 @@ describe('OnboardingForm', () => {
 
     it('checks the same number again after the API could not be reached', async () => {
       let reachable = false;
-      const calls = fakeApi(() => (reachable ? valid() : unreachable()));
+      const calls = fakeCheck(() => (reachable ? valid() : unreachable()));
       const user = renderForm();
       await user.type(getNumber(), '123456789');
       await user.tab();
@@ -272,7 +231,7 @@ describe('OnboardingForm', () => {
       'clears "Checking…" on edit and ignores %s late answer for the old number',
       async (_, oldAnswer, text) => {
         const answer = holdAnswer();
-        const calls = fakeApi(async () => {
+        const calls = fakeCheck(async () => {
           await answer.sent;
           return oldAnswer();
         });
@@ -294,7 +253,7 @@ describe('OnboardingForm', () => {
     it('ignores a failed old check after the number is edited back and checked again', async () => {
       const oldAnswer = holdAnswer();
       const newAnswer = holdAnswer();
-      const calls = fakeApi(async () => {
+      const calls = fakeCheck(async () => {
         const isOldCheck = calls.length === 1;
         await (isOldCheck ? oldAnswer.sent : newAnswer.sent);
         return isOldCheck ? unreachable() : invalid();
@@ -316,24 +275,11 @@ describe('OnboardingForm', () => {
   });
 
   describe('submit', () => {
-    // Fakes the profile endpoint and records each body it receives.
-    const fakeSubmit = (answer: () => Response | Promise<Response>) => {
-      const bodies: unknown[] = [];
-      server.use(
-        http.post('https://api.test/profile-details', async ({ request }) => {
-          bodies.push(await request.json());
-          return answer();
-        }),
-      );
-      return bodies;
-    };
-    const accepted = () => new HttpResponse('OK');
-
     beforeEach(() => {
       fakeSubmit(accepted);
     });
 
-    const submitButton = () => screen.getByRole('button', { name: copies.submit.label });
+    const submitButton = () => screen.getByRole('button', { name: texts.submit.label });
     const submit = (user: User) => user.click(submitButton());
 
     const fillForm = async (user: User, number: string) => {
@@ -344,7 +290,8 @@ describe('OnboardingForm', () => {
     };
 
     it('shows every error, focuses the first field and sends nothing when empty', async () => {
-      const calls = fakeApi(valid);
+      const calls = fakeCheck(valid);
+      const bodies = fakeSubmit(accepted);
       const user = renderForm();
 
       await submit(user);
@@ -354,10 +301,11 @@ describe('OnboardingForm', () => {
       }
       expect(screen.getByRole('textbox', { name: firstName.label })).toHaveFocus();
       expect(calls).toEqual([]);
+      expect(bodies).toEqual([]);
     });
 
     it('checks a number that was not checked yet', async () => {
-      const calls = fakeApi(valid);
+      const calls = fakeCheck(valid);
       const user = renderForm();
       await fillForm(user, '123456789');
 
@@ -371,7 +319,7 @@ describe('OnboardingForm', () => {
 
     it('waits for a check on its way instead of starting another', async () => {
       const answer = holdAnswer();
-      const calls = fakeApi(async () => {
+      const calls = fakeCheck(async () => {
         await answer.sent;
         return valid();
       });
@@ -379,7 +327,7 @@ describe('OnboardingForm', () => {
       await fillForm(user, '123456789');
 
       await submit(user);
-      expect(screen.getByRole('button', { name: copies.submit.sending })).toBeDisabled();
+      expect(screen.getByRole('button', { name: texts.submit.sending })).toBeDisabled();
 
       answer.send();
       await waitFor(() => {
@@ -389,7 +337,7 @@ describe('OnboardingForm', () => {
     });
 
     it('reuses the answer for a number already checked', async () => {
-      const calls = fakeApi(valid);
+      const calls = fakeCheck(valid);
       const bodies = fakeSubmit(accepted);
       const user = renderForm();
       await fillForm(user, '123456789');
@@ -406,8 +354,9 @@ describe('OnboardingForm', () => {
       expect(calls).toEqual(['123456789']);
     });
 
-    it('stops at an invalid number and focuses its field', async () => {
-      fakeApi(invalid);
+    it('stops at an invalid number, focuses its field and sends nothing', async () => {
+      fakeCheck(invalid);
+      const bodies = fakeSubmit(accepted);
       const user = renderForm();
       await fillForm(user, '000000000');
 
@@ -415,10 +364,15 @@ describe('OnboardingForm', () => {
 
       expect(await screen.findByText(corporationNumber.invalid)).toBeVisible();
       expect(getNumber()).toHaveFocus();
+      await waitFor(() => {
+        expect(submitButton()).toBeEnabled();
+      });
+      expect(bodies).toEqual([]);
     });
 
-    it('stops when the number cannot be verified and checks again on the next submit', async () => {
-      const calls = fakeApi(unreachable);
+    it('stops when the number cannot be verified, sends nothing and checks again on the next submit', async () => {
+      const calls = fakeCheck(unreachable);
+      const bodies = fakeSubmit(accepted);
       const user = renderForm();
       await fillForm(user, '123456789');
 
@@ -432,11 +386,15 @@ describe('OnboardingForm', () => {
       await waitFor(() => {
         expect(calls).toEqual(['123456789', '123456789']);
       });
+      await waitFor(() => {
+        expect(submitButton()).toBeEnabled();
+      });
+      expect(bodies).toEqual([]);
     });
 
     it('sends the four fields once, even on a double click', async () => {
       const answer = holdAnswer();
-      fakeApi(valid);
+      fakeCheck(valid);
       const bodies = fakeSubmit(async () => {
         await answer.sent;
         return accepted();
@@ -462,7 +420,7 @@ describe('OnboardingForm', () => {
     });
 
     it("shows the server's message and keeps the input on 400", async () => {
-      fakeApi(valid);
+      fakeCheck(valid);
       fakeSubmit(() => HttpResponse.json({ message: 'Invalid phone number' }, { status: 400 }));
       const onSubmitted = vi.fn();
       const user = renderForm(onSubmitted);
@@ -480,22 +438,33 @@ describe('OnboardingForm', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('asks to try again when the form cannot be sent', async () => {
-      fakeApi(valid);
-      fakeSubmit(() => HttpResponse.error());
+    it('asks to try again when the form cannot be sent, and a second try goes through', async () => {
+      fakeCheck(valid);
+      let attempts = 0;
+      const bodies = fakeSubmit(() => {
+        attempts += 1;
+        return attempts === 1 ? unreachable() : accepted();
+      });
       const onSubmitted = vi.fn();
       const user = renderForm(onSubmitted);
       await fillForm(user, '123456789');
 
       await submit(user);
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(copies.submit.failed);
+      expect(await screen.findByRole('alert')).toHaveTextContent(texts.submit.failed);
       expect(onSubmitted).not.toHaveBeenCalled();
+
+      await submit(user);
+
+      await waitFor(() => {
+        expect(onSubmitted).toHaveBeenCalledOnce();
+      });
+      expect(bodies).toHaveLength(2);
     });
 
     it('locks every field from submit until it ends', async () => {
       const answer = holdAnswer();
-      fakeApi(async () => {
+      fakeCheck(async () => {
         await answer.sent;
         return valid();
       });

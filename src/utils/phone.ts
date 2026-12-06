@@ -1,13 +1,18 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 
-export const CANADA_COUNTRY_CODE = '+1';
+const CANADA_CALLING_CODE = '1';
+export const CANADA_COUNTRY_CODE = `+${CANADA_CALLING_CODE}`;
 export const CANADA_PHONE_LENGTH = 10;
+const CANADA_REGION = 'CA';
+
+const BACKSPACE_KEY = 'Backspace';
+const DELETE_KEY = 'Delete';
 
 export const withCountryCode = (digits: string) => CANADA_COUNTRY_CODE + digits;
 
 export const isCanadianNumber = (digits: string) =>
-  parsePhoneNumberFromString(withCountryCode(digits))?.country === 'CA';
+  parsePhoneNumberFromString(withCountryCode(digits))?.country === CANADA_REGION;
 
 const isDigit = (char: string) => /\d/.test(char);
 
@@ -15,11 +20,13 @@ const onlyDigits = (text: string) => text.replace(/\D/g, '');
 
 // Too many digits starting with 1 means the country code was typed again.
 const startsWithCountryCode = (digits: string) =>
-  digits.length > CANADA_PHONE_LENGTH && digits.startsWith('1');
+  digits.length > CANADA_PHONE_LENGTH && digits.startsWith(CANADA_CALLING_CODE);
 
 export function toPhoneDigits(text: string) {
   const digits = onlyDigits(text);
-  const withoutCountryCode = startsWithCountryCode(digits) ? digits.slice(1) : digits;
+  const withoutCountryCode = startsWithCountryCode(digits)
+    ? digits.slice(CANADA_CALLING_CODE.length)
+    : digits;
   return withoutCountryCode.slice(0, CANADA_PHONE_LENGTH);
 }
 
@@ -50,7 +57,7 @@ export function formatPhoneInput(event: ChangeEvent<HTMLInputElement>) {
   const typedBeforeCaret = onlyDigits(typed.slice(0, input.selectionStart ?? typed.length)).length;
   // A country code typed again is removed from the front, so one digit fewer stays before the caret.
   const digitsBeforeCaret = startsWithCountryCode(onlyDigits(typed))
-    ? typedBeforeCaret - 1
+    ? typedBeforeCaret - CANADA_CALLING_CODE.length
     : typedBeforeCaret;
 
   input.value = formatPhone(toPhoneDigits(typed));
@@ -62,11 +69,12 @@ export function formatPhoneInput(event: ChangeEvent<HTMLInputElement>) {
 export function skipFormattingOnDelete(event: KeyboardEvent<HTMLInputElement>) {
   const input = event.currentTarget;
   const { selectionStart, selectionEnd, value } = input;
-  if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+  const isBackspace = event.key === BACKSPACE_KEY;
+  if (!isBackspace && event.key !== DELETE_KEY) return;
   if (selectionStart === null || selectionStart !== selectionEnd) return;
 
   let caret = selectionStart;
-  if (event.key === 'Backspace') {
+  if (isBackspace) {
     while (caret > 0 && !isDigit(value.charAt(caret - 1))) caret--;
   } else {
     while (caret < value.length && !isDigit(value.charAt(caret))) caret++;

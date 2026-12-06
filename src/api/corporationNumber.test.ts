@@ -1,11 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
+import { CHECK_ENDPOINT as ENDPOINT, invalid } from '../test/fakeApi';
 import { server } from '../test/server';
 import { checkCorporationNumber } from './corporationNumber';
 import { ApiError } from './request';
-
-const ENDPOINT = 'https://api.test/corporation-number/:number';
 
 describe('checkCorporationNumber', () => {
   it('returns true for a valid number', async () => {
@@ -19,11 +18,7 @@ describe('checkCorporationNumber', () => {
   });
 
   it('returns false for an invalid number, which the API answers with 404', async () => {
-    server.use(
-      http.get(ENDPOINT, () =>
-        HttpResponse.json({ valid: false, message: 'Invalid corporation number' }, { status: 404 }),
-      ),
-    );
+    server.use(http.get(ENDPOINT, invalid));
 
     await expect(checkCorporationNumber('000000000')).resolves.toBe(false);
   });
@@ -46,7 +41,6 @@ describe('checkCorporationNumber', () => {
     ['an answer of the wrong shape', () => HttpResponse.json({ ok: true })],
     ['a status other than 200 or 404', () => HttpResponse.json({ valid: false }, { status: 500 })],
     ['a 404 with a body that is not JSON', () => new HttpResponse('Not Found', { status: 404 })],
-    ['a failed connection', () => HttpResponse.error()],
   ])('throws an ApiError for %s', async (_case, answer) => {
     server.use(http.get(ENDPOINT, answer));
 

@@ -1,27 +1,29 @@
 import { z } from 'zod';
 
-import { copies } from '../constants/copies';
+import { texts } from '../constants/texts';
+import { CORPORATION_NUMBER_LENGTH, MAX_NAME_LENGTH } from '../constants/limits';
 import { isCanadianNumber, CANADA_PHONE_LENGTH, withCountryCode } from '../utils/phone';
 
-const MAX_NAME_LENGTH = 50;
+const DIGITS_ONLY = /^\d+$/;
 
 const nameSchema = (text: { required: string; tooLong: string }) =>
   z.string().trim().min(1, text.required).max(MAX_NAME_LENGTH, text.tooLong);
 
-export const firstNameSchema = nameSchema(copies.firstName);
-export const lastNameSchema = nameSchema(copies.lastName);
+export const firstNameSchema = nameSchema(texts.firstName);
+export const lastNameSchema = nameSchema(texts.lastName);
 
 export const corporationNumberSchema = z
   .string()
-  .min(1, { error: copies.corporationNumber.required, abort: true })
-  .regex(/^\d{9}$/, copies.corporationNumber.wrongLength);
+  .min(1, { error: texts.corporationNumber.required, abort: true })
+  .length(CORPORATION_NUMBER_LENGTH, texts.corporationNumber.wrongLength)
+  .regex(DIGITS_ONLY, texts.corporationNumber.wrongLength);
 
 export const phoneSchema = z
   .string()
-  .min(1, { error: copies.phone.required, abort: true })
-  .length(CANADA_PHONE_LENGTH, copies.phone.notCanadian)
-  .regex(/^\d+$/, copies.phone.notCanadian)
-  .refine(isCanadianNumber, copies.phone.notCanadian)
+  .min(1, { error: texts.phone.required, abort: true })
+  .length(CANADA_PHONE_LENGTH, texts.phone.notCanadian)
+  .regex(DIGITS_ONLY, texts.phone.notCanadian)
+  .refine(isCanadianNumber, texts.phone.notCanadian)
   .transform(withCountryCode);
 
 export const onboardingSchema = z.object({

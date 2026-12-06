@@ -26,6 +26,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The build reads the API address from .env, as it does locally.
+      - run: cp .env.example .env
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

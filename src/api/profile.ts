@@ -5,7 +5,7 @@ import { ApiError, parseJson, request } from './request';
 
 const rejectionSchema = z.object({ message: z.string().min(1) });
 
-export type SubmitResult = { ok: true } | { ok: false; message: string };
+type SubmitResult = { ok: true } | { ok: false; message: string };
 
 // A 200 answers plain text "OK"; a 400 with a message is a normal result, not an error.
 export async function submitProfile(profile: OnboardingValues): Promise<SubmitResult> {

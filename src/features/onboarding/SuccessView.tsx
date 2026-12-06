@@ -1,32 +1,17 @@
 import { Circle, Heading, Stack, Text } from '@chakra-ui/react';
-import { useEffect, useRef } from 'react';
 
-import { copies } from '../../constants/copies';
+import { texts } from '../../constants/texts';
 
 export function SuccessView() {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  // The focused Submit button is gone, so focus moves here and screen readers read the result.
-  useEffect(() => {
-    titleRef.current?.focus();
-  }, []);
-
   return (
     <Stack align="center" textAlign="center" gap="2" pb="2">
       <Circle size="12" bg="bg.inverted" color="fg.inverted" fontSize="xl" aria-hidden="true">
         ✓
       </Circle>
-      <Heading
-        as="h2"
-        ref={titleRef}
-        tabIndex={-1}
-        outline="none"
-        fontSize="2xl"
-        fontWeight="medium"
-      >
-        {copies.success.title}
+      <Heading as="h2" fontSize="2xl" fontWeight="medium">
+        {texts.success.title}
       </Heading>
-      <Text color="fg.muted">{copies.success.message}</Text>
+      <Text color="fg.muted">{texts.success.message}</Text>
     </Stack>
   );
 }

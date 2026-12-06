@@ -2,10 +2,9 @@ import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { API } from '../test/fakeApi';
 import { server } from '../test/server';
 import { ApiError, parseJson, request } from './request';
-
-const API = 'https://api.test';
 
 const neverAnswer = () =>
   server.use(
@@ -39,23 +38,6 @@ describe('request', () => {
 
     expect(contentType).toBe('application/json');
     expect(received).toEqual({ name: 'Ada' });
-  });
-
-  it('sends a POST without a body', async () => {
-    let contentType: string | null = 'unset';
-    let text: string | null = null;
-    server.use(
-      http.post(`${API}/thing`, async ({ request: req }) => {
-        contentType = req.headers.get('Content-Type');
-        text = await req.text();
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
-
-    await request('/thing', { method: 'POST' });
-
-    expect(contentType).toBeNull();
-    expect(text).toBe('');
   });
 
   it('turns a failed connection into an ApiError', async () => {

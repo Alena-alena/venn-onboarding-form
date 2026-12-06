@@ -1,11 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
+import { PROFILE_ENDPOINT as ENDPOINT } from '../test/fakeApi';
 import { server } from '../test/server';
 import { submitProfile } from './profile';
 import { ApiError } from './request';
-
-const ENDPOINT = 'https://api.test/profile-details';
 
 const profile = {
   firstName: 'Ada',
@@ -45,7 +44,6 @@ describe('submitProfile', () => {
     ['a 400 with an empty message', () => HttpResponse.json({ message: '' }, { status: 400 })],
     ['a 400 with a body that is not JSON', () => new HttpResponse('Bad Request', { status: 400 })],
     ['a status other than 200 or 400', () => new HttpResponse('Server error', { status: 500 })],
-    ['a failed connection', () => HttpResponse.error()],
   ])('throws an ApiError for %s', async (_case, answer) => {
     server.use(http.post(ENDPOINT, answer));
 

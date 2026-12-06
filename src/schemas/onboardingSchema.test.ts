@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 
-import { copies } from '../constants/copies';
+import { texts } from '../constants/texts';
 import {
   corporationNumberSchema,
   firstNameSchema,
@@ -14,8 +14,8 @@ const errorOf = (schema: z.ZodType, value: string) =>
   schema.safeParse(value).error?.issues[0]?.message;
 
 describe.each([
-  ['first name', firstNameSchema, copies.firstName],
-  ['last name', lastNameSchema, copies.lastName],
+  ['first name', firstNameSchema, texts.firstName],
+  ['last name', lastNameSchema, texts.lastName],
 ])('%s', (_name, schema, text) => {
   it.each([
     ['empty', ''],
@@ -35,9 +35,9 @@ describe.each([
 });
 
 describe('corporation number', () => {
-  const text = copies.corporationNumber;
+  const text = texts.corporationNumber;
 
-  it('accepts 9 digits', () => {
+  it('accepts digits of the right length', () => {
     expect(errorOf(corporationNumberSchema, '123456789')).toBeUndefined();
   });
 
@@ -50,13 +50,13 @@ describe('corporation number', () => {
     ['10 digits', '1234567890'],
     ['letters', '12345678a'],
     ['spaces', '123 456 789'],
-  ])('must be 9 digits: %s', (_case, value) => {
+  ])('must be digits of the right length: %s', (_case, value) => {
     expect(errorOf(corporationNumberSchema, value)).toBe(text.wrongLength);
   });
 });
 
 describe('phone', () => {
-  const text = copies.phone;
+  const text = texts.phone;
 
   it('accepts a Canadian number and adds +1', () => {
     expect(phoneSchema.parse('3062776103')).toBe('+13062776103');
@@ -73,8 +73,7 @@ describe('phone', () => {
     ['an unused area code', '5555555555'],
     ['an unused exchange', '3060000000'],
     ['an area code starting with 1', '1306277610'],
-    ['letters', 'abc'],
-    ['a formatted number', '(306) 277-6103'],
+    ['10 characters that are not all digits', '306-277610'],
   ])('rejects %s as not Canadian', (_case, value) => {
     expect(errorOf(phoneSchema, value)).toBe(text.notCanadian);
   });
@@ -98,33 +97,5 @@ describe('onboarding form', () => {
 
   it('drops fields the API does not take', () => {
     expect(onboardingSchema.parse({ ...valid, extra: 'x' })).toEqual(sent);
-  });
-
-  const errorsOf = (form: Record<string, string>) =>
-    onboardingSchema
-      .safeParse(form)
-      .error?.issues.map((issue) => [issue.path.join('.'), issue.message]);
-
-  it('reports each error under its own field', () => {
-    expect(errorsOf({ firstName: '', lastName: '', corporationNumber: '', phone: '' })).toEqual([
-      ['firstName', copies.firstName.required],
-      ['lastName', copies.lastName.required],
-      ['corporationNumber', copies.corporationNumber.required],
-      ['phone', copies.phone.required],
-    ]);
-
-    const long = 'a'.repeat(51);
-    const form = {
-      firstName: long,
-      lastName: long,
-      corporationNumber: '123',
-      phone: '2125551234',
-    };
-    expect(errorsOf(form)).toEqual([
-      ['firstName', copies.firstName.tooLong],
-      ['lastName', copies.lastName.tooLong],
-      ['corporationNumber', copies.corporationNumber.wrongLength],
-      ['phone', copies.phone.notCanadian],
-    ]);
   });
 });

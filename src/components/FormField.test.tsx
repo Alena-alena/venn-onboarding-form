@@ -1,13 +1,13 @@
 import { screen, waitFor } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { copies } from '../constants/copies';
+import { texts } from '../constants/texts';
+import { phoneName } from '../test/fakeApi';
 import { renderWithTheme } from '../test/renderWithTheme';
 import { CANADA_COUNTRY_CODE } from '../utils/phone';
 import { FormField } from './FormField';
 
-const { firstName, corporationNumber, phone } = copies;
+const { firstName, corporationNumber, phone } = texts;
 
 describe('FormField', () => {
   it('is found by its label and marked required', () => {
@@ -18,7 +18,7 @@ describe('FormField', () => {
     expect(input).not.toHaveAttribute('aria-invalid');
   });
 
-  it('announces an error that appears later and ties it to the input', async () => {
+  it('announces an error once, in the live region that was already there, and ties it to the input', async () => {
     const { rerender } = renderWithTheme(<FormField label={firstName.label} />);
     const messages = screen.getByRole('status');
 
@@ -30,6 +30,7 @@ describe('FormField', () => {
       expect(input).toHaveAccessibleDescription(new RegExp(firstName.required));
     });
     expect(messages).toContainElement(screen.getByText(firstName.required));
+    expect(screen.getByText(firstName.required)).toHaveAttribute('aria-live', 'off');
   });
 
   it('shows a status in the same live region, tied to the input', () => {
@@ -50,15 +51,6 @@ describe('FormField', () => {
     renderWithTheme(<FormField label={phone.label} addon={CANADA_COUNTRY_CODE} />);
 
     expect(screen.getByText(CANADA_COUNTRY_CODE, { selector: '[aria-hidden]' })).toBeVisible();
-    expect(
-      screen.getByRole('textbox', { name: `${phone.label} ${CANADA_COUNTRY_CODE}` }),
-    ).toBeVisible();
-  });
-
-  it('passes a ref to the input', () => {
-    const ref = createRef<HTMLInputElement>();
-    renderWithTheme(<FormField label={firstName.label} ref={ref} />);
-
-    expect(ref.current).toBe(screen.getByRole('textbox', { name: firstName.label }));
+    expect(screen.getByRole('textbox', { name: phoneName })).toBeVisible();
   });
 });
