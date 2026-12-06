@@ -12,7 +12,7 @@ The task description (the PDF) is the source of truth. Where it is silent, the c
 | T4  | Zod 4 with `@hookform/resolvers`                      | One schema gives the rules and the form's type; it also checks the API's answers         | Yup                           |
 | T5  | `libphonenumber-js`                                   | `+1` is shared by Canada and the US; its data stays current, a hand-written list doesn't | A hand-written area code list |
 | T6  | Native `fetch` in one module, wrapped in hooks        | Only two endpoints                                                                       | axios, TanStack Query         |
-| T7  | Chakra UI 3, themed from the task's design            | Accessible form components and theme tokens                                              | Tailwind 4, CSS Modules       |
+| T7  | Chakra UI 3, themed from the task's design            | Fits the team's existing frontend stack; accessible form components and theme tokens     | Tailwind 4, CSS Modules       |
 | T8  | Vitest, React Testing Library, user-event, MSW        | The task's preference; tests run the real request code and never reach the real API      | Jest, mocking `fetch` by hand |
 | T9  | ESLint (TypeScript, hooks, accessibility), Prettier   | Catches hook mistakes and missing labels                                                 | —                             |
 | T10 | GitHub Actions: format, lint, types, tests, build     | Every pull request and push to `main` is verified                                        | —                             |
