@@ -19,8 +19,8 @@ Status as of 5 Dec 2026: the form is complete. It checks every field on blur, in
 | T9  | ESLint (TypeScript, hooks, accessibility), Prettier   | Catches hook mistakes and missing labels                 | —                             |
 | T10 | GitHub Actions: format, lint, types, tests, build     | Every pull request and push to `main` is verified        | —                             |
 | T11 | pnpm 12 pinned in `package.json`, Node 24 in `.nvmrc` | Fast installs; rejects undeclared dependencies           | npm, yarn                     |
-| T12 | Every text in `src/constants/copies.ts`               | One place to change wording                              | A translation library         |
-| T13 | API address in `VITE_API_BASE_URL`, committed `.env`  | Can differ per environment                               | A hardcoded address           |
+| T12 | Every text in `src/constants/texts.ts`                | One place to change wording                              | A translation library         |
+| T13 | API address in `VITE_API_BASE_URL`, `.env.example`    | Can differ per environment                               | A hardcoded address           |
 
 Details:
 
@@ -39,7 +39,7 @@ Details:
 - **T10:** actions are pinned to major versions. A newer push to a pull request cancels the older run; runs on `main` always finish.
 - **T12:** the form has one language, so no translation library. No text is repeated in components or tests.
 - **T11:** setup is `corepack enable`.
-- **T13:** the address is the task's public QA API, not a secret, so `.env` is committed and the app runs with no setup step. One file is enough: Vite reads it in every mode, and the project has no separate environments. A `.env.local` file overrides it and is not committed. The address is checked with Zod when `pnpm dev` or `pnpm build` starts, so a missing value fails at once.
+- **T13:** `.env` is not committed, the usual safe default, so a secret added later can't leak. `.env.example` is committed with the task's public QA API address; setup and CI copy it to `.env`. One file is enough: Vite reads it in every mode, and the project has no separate environments. The address is checked with Zod when `pnpm dev` or `pnpm build` starts, so a missing value fails at once.
 
 ## Behaviour
 
@@ -56,7 +56,7 @@ Details:
 | B7  | Corporation number | Digits only; not 9 digits shows an error with no API call                  | Spec, digits only ours  |
 | B8  | Corporation number | Validity comes only from the API                                           | Spec                    |
 | B9  | Corporation number | Checked with the API on blur, never while typing                           | Spec, reusing it ours   |
-| B10 | Corporation number | Unreachable server: "Couldn't verify the number, please try again"         | Ours                    |
+| B10 | Corporation number | Unreachable server: "Couldn't verify the number. Please try again."        | Ours                    |
 | B11 | Submit             | Always clickable; checks every field; locked only while sending            | Spec, disabling ours    |
 | B12 | Submit             | Sends the four fields; a 400 shows the server's message                    | Spec, red box ours      |
 | B13 | Submit             | Success replaces the form with a thank-you view                            | Ours                    |
@@ -66,7 +66,7 @@ Details:
 
 - **B2:** "Please enter your first name" for an empty name. No character rules.
 - **B3:** "First name cannot exceed 50 characters" shows on blur, instead of cutting the text.
-- **B4:** a US `+1` number is rejected. A number of the wrong length belongs to no country, so it gets the same "Enter a valid Canadian phone number", with no separate length rule.
+- **B4:** a US `+1` number is rejected. A number of the wrong length belongs to no country, so it gets the same "Please enter a valid Canadian phone number", with no separate length rule.
 - **B5:** brackets, a space and a dash are added while typing, anything else is ignored, and the field holds at most 10 digits: a digit typed into a full number pushes the last one out. The caret stays after the digit just typed, and Backspace and Delete skip the formatting, so they always remove a digit. A paste in any format is reformatted. The form keeps only the digits, and the schema accepts only 10, so no special characters can be sent. The task's rule could also be read as applying to the text in the field; we apply it to the number sent, because grouped digits are easier to read and check while typing.
 - **B6:** the design shows `+1` as part of the value; here it can't be selected or deleted, so a number without `+1` is impossible and needs no rule. A number typed, pasted or auto-filled with its country code (11 digits starting with `1`) loses that `1`. Screen readers hear it with the label: "Phone Number +1".
 - **B8:** the task's list of valid numbers appears only in tests and the README. An invalid number shows the design's "Invalid Corporation Number" under the field.

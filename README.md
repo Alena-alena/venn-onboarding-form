@@ -2,11 +2,13 @@
 
 A one-step onboarding form built for Venn's front-end take-home task: first name, last name, Canadian phone number and corporation number.
 
+**Live demo:** https://venn-onboarding-form-mu.vercel.app
+
 The form is complete. Each field is checked when it loses focus, and the corporation number is then checked with the API. Submit checks everything again, sends the form and shows a thank-you message, or the server's error above the button.
 
 Worth a look:
 
-- **No setup step:** after `pnpm install`, `pnpm dev` runs it against the task's public QA API (see [Run it](#run-it)).
+- **One setup step:** copy `.env.example` to `.env`, and `pnpm dev` runs it against the task's public QA API (see [Run it](#run-it)).
 - **Tests drive the UI like a user:** fields found by label and role, the API faked at the network level with MSW. They cover the races: a late answer, a double click, a check still on its way at submit.
 - **How it was built:** with an AI pair programmer, in planned steps; see [How it was built](#how-it-was-built).
 - **Decisions written down:** [DECISIONS.md](DECISIONS.md) gives the reason for each choice, and where the real API differs from the task description.
@@ -24,6 +26,7 @@ Needs Node 24 (see `.nvmrc`) and pnpm, which Corepack installs at the version pi
 ```bash
 corepack enable
 pnpm install
+cp .env.example .env
 pnpm dev
 ```
 
@@ -45,7 +48,7 @@ CI (GitHub Actions) runs format check, lint, typecheck, tests and build on every
 
 ## Configuration
 
-The API address comes from `VITE_API_BASE_URL` in `.env`, which Vite reads for `pnpm dev`, `pnpm build` and `pnpm preview`. It is committed because the address is the task's public QA API, not a secret. A `.env.local` file, which is not committed, overrides it. `src/config/readConfig.ts` checks the address: if it is missing or not an http(s) address, `pnpm dev` and `pnpm build` stop with an error. Tests ignore `.env` and use the fake address `https://api.test`.
+The API address comes from `VITE_API_BASE_URL` in `.env`, which Vite reads for `pnpm dev`, `pnpm build` and `pnpm preview`. `.env` is not committed, so a real secret added later can't leak; `.env.example` holds the task's public QA API address to copy from. CI copies it the same way. `src/config/readConfig.ts` checks the address: if it is missing or not an http(s) address, `pnpm dev` and `pnpm build` stop with an error. Tests ignore `.env` and use the fake address `https://api.test`.
 
 ## Tests
 
@@ -60,9 +63,9 @@ src/
   api/                     requests to the API: timeout, response checks
   components/              reusable form parts: text field, Submit button, error box
   config/                  checked environment variables (API address)
-  constants/copies.ts      every text the user sees: labels and errors
+  constants/               every text the user sees (texts.ts) and the field limits (limits.ts)
   theme/                   Chakra UI system: fonts, colours, sizes
-  features/onboarding/     the onboarding page and its form
+  features/onboarding/     the onboarding page and its form; hooks/ holds its form, check and submit logic
   schemas/                 the form's Zod schema: field rules and the type sent to the API
   utils/phone.ts           phone number helpers: format while typing, country code, Canadian check
   test/                    test setup: jest-dom, the fake API, the themed render helper
@@ -71,6 +74,13 @@ src/
 ## Decisions
 
 [DECISIONS.md](DECISIONS.md) lists the stack and behaviour choices with the reason for each, and the places where the real API differs from the task description.
+
+## What I'd do next
+
+- **Check with real screen readers.** Each field's error and "Checking…" are read from one live region under the field. Only VoiceOver or NVDA can show how it sounds.
+- **Try the phone field on real phones.** On some phone keyboards, one Backspace next to a bracket does nothing the first time.
+- **Match the phone check with the API's.** The form accepts any number its phone data marks as Canadian, but the task's API rejects some newer area codes, such as 368, 742 and 263. For now the API's "Invalid phone number" shows above Submit; the two checks should follow the same rules, or the server's message should point at the phone field.
+- **Add the next onboarding steps** once they are defined. The thank-you view is where they would start.
 
 ## How it was built
 
@@ -81,4 +91,4 @@ Built with Claude Code as a pair programmer: I set the requirements and the plan
 3. **Prototype.** A clickable prototype of every state (empty, errors, checking, sending, success, server error) was approved before the build.
 4. **Plan.** Small pull requests, each with the tests it adds: setup, API layer, validation rules, UI components, form, submit flow.
 5. **Build.** One small commit at a time, reviewed by Claude against the requirements, then by me, then the whole pull request again on GitHub. New behaviour came with its test, and each new rule was checked by removing its code and seeing the test fail.
-6. **Outside review.** A separate AI agent reviewed the finished repository. Its findings were fixed or answered: no setup step, read-only fields while sending, unused cancel code removed, shorter DECISIONS.md.
+6. **Outside review.** A separate AI agent reviewed the finished repository. Its findings were fixed or answered: read-only fields while sending, unused cancel code removed, shorter DECISIONS.md.

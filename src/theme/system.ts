@@ -29,22 +29,22 @@ const config = defineConfig({
         bg: {
           DEFAULT: { value: '#f8f8f8' },
           panel: { value: '#ffffff' },
-          inverted: { value: '#000000' },
+          inverted: { value: '{colors.fg}' },
           error: { value: '#fdecea' },
         },
         fg: {
           DEFAULT: { value: '#000000' },
-          inverted: { value: '#ffffff' },
+          inverted: { value: '{colors.bg.panel}' },
           muted: { value: '#5c5c5c' },
           error: { value: '#b42318' },
         },
         border: {
           DEFAULT: { value: '#8f8f8f' },
           muted: { value: '#e0e0e0' },
-          error: { value: '#b42318' },
+          error: { value: '{colors.fg.error}' },
         },
         gray: {
-          focusRing: { value: '#000000' },
+          focusRing: { value: '{colors.fg}' },
         },
       },
     },

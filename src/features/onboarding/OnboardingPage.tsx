@@ -1,7 +1,7 @@
 import { Box, Heading } from '@chakra-ui/react';
 import { useState } from 'react';
 
-import { copies } from '../../constants/copies';
+import { texts } from '../../constants/texts';
 import { OnboardingForm } from './OnboardingForm';
 import { SuccessView } from './SuccessView';
 
@@ -35,7 +35,7 @@ export function OnboardingPage() {
           textAlign="center"
           mb="8"
         >
-          {copies.title}
+          {texts.title}
         </Heading>
         {isSubmitted ? (
           <SuccessView />

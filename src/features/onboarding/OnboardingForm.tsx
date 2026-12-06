@@ -4,7 +4,7 @@ import type { FocusEvent } from 'react';
 import { ErrorBox } from '../../components/ErrorBox';
 import { FormField } from '../../components/FormField';
 import { SubmitButton } from '../../components/SubmitButton';
-import { copies } from '../../constants/copies';
+import { texts } from '../../constants/texts';
 import type { OnboardingValues } from '../../schemas/onboardingSchema';
 import {
   CANADA_COUNTRY_CODE,
@@ -12,16 +12,18 @@ import {
   skipFormattingOnDelete,
   toPhoneDigits,
 } from '../../utils/phone';
-import { useCorporationCheck } from './useCorporationCheck';
-import { useOnboardingForm } from './useOnboardingForm';
-import { useSubmitProfile } from './useSubmitProfile';
+import { useCorporationCheck } from './hooks/useCorporationCheck';
+import { useOnboardingForm } from './hooks/useOnboardingForm';
+import { useSubmitProfile } from './hooks/useSubmitProfile';
 
 export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
-  const { firstName, lastName, phone, corporationNumber } = copies;
+  const { firstName, lastName, phone, corporationNumber } = texts;
   const { register, formState, handleSubmit, setFocus } = useOnboardingForm();
   const { errors, isSubmitting } = formState;
   const corporationCheck = useCorporationCheck();
   const profile = useSubmitProfile();
+  // Read-only, not disabled, so the values stay in the form and in the tab order.
+  const fieldProps = { readOnly: isSubmitting };
 
   // Runs only when every field passes; React Hook Form focuses the first error itself.
   async function onValid(values: OnboardingValues) {
@@ -41,14 +43,14 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
             label={firstName.label}
             error={errors.firstName?.message}
             autoComplete="given-name"
-            readOnly={isSubmitting}
+            {...fieldProps}
             {...register('firstName')}
           />
           <FormField
             label={lastName.label}
             error={errors.lastName?.message}
             autoComplete="family-name"
-            readOnly={isSubmitting}
+            {...fieldProps}
             {...register('lastName')}
           />
         </SimpleGrid>
@@ -58,7 +60,7 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
           addon={CANADA_COUNTRY_CODE}
           type="tel"
           autoComplete="tel-national"
-          readOnly={isSubmitting}
+          {...fieldProps}
           {...register('phone', { setValueAs: toPhoneDigits, onChange: formatPhoneInput })}
           onKeyDown={skipFormattingOnDelete}
         />
@@ -68,7 +70,7 @@ export function OnboardingForm({ onSubmitted }: { onSubmitted: () => void }) {
           status={corporationCheck.status}
           inputMode="numeric"
           autoComplete="off"
-          readOnly={isSubmitting}
+          {...fieldProps}
           {...register('corporationNumber', {
             onChange: corporationCheck.reset,
             onBlur: (event: FocusEvent<HTMLInputElement>) =>

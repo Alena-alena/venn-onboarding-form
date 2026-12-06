@@ -31,7 +31,8 @@ export function FormField({ label, error, status, addon, ...inputProps }: FormFi
       </InputGroup>
       {/* Always there, so a message that appears later is announced and doesn't move the form. */}
       <Box minH="4" textStyle="xs" role="status">
-        <Field.ErrorText>{error}</Field.ErrorText>
+        {/* Chakra's own live region is off, so the error is read once. */}
+        <Field.ErrorText aria-live="off">{error}</Field.ErrorText>
         <Field.HelperText>{status}</Field.HelperText>
       </Box>
     </Field.Root>

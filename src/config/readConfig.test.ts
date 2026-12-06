@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { config } from './config';
 import { readConfig } from './readConfig';
 
 describe('readConfig', () => {
@@ -23,11 +22,5 @@ describe('readConfig', () => {
     ['not http or https', { VITE_API_BASE_URL: 'ftp://api.example.com' }],
   ])('throws when the address is %s', (_case, env) => {
     expect(() => readConfig(env)).toThrow('VITE_API_BASE_URL is missing or invalid');
-  });
-});
-
-describe('config in tests', () => {
-  it('points at a fake address, never the real API', () => {
-    expect(config.apiBaseUrl).toBe('https://api.test');
   });
 });

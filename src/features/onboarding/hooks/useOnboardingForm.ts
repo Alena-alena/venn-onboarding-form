@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { onboardingSchema } from '../../schemas/onboardingSchema';
+import { onboardingSchema } from '../../../schemas/onboardingSchema';
 
 export function useOnboardingForm() {
   return useForm({

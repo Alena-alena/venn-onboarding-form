@@ -6,7 +6,7 @@ export class ApiError extends Error {
   override readonly name = 'ApiError';
 }
 
-export interface RequestOptions {
+interface RequestOptions {
   method?: 'GET' | 'POST';
   body?: Record<string, unknown>;
   timeoutMs?: number;
