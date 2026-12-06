@@ -51,13 +51,6 @@ src/
 
 [DECISIONS.md](DECISIONS.md): the stack, the behaviour choices and where the real API differs from the task.
 
-## What I'd do next
-
-- **Test with real screen readers** (VoiceOver, NVDA).
-- **Test the phone field on real phones:** on some keyboards one Backspace next to a bracket does nothing the first time.
-- **Match the phone check with the API's:** the API rejects some new Canadian area codes (368, 742, 263) that the form accepts; its error shows above Submit for now.
-- **Add the next onboarding steps** once they are defined.
-
 ## How it was built
 
 With Claude Code as a pair programmer, hence the `Co-Authored-By` lines: I set the requirements and the plan, made the decisions and reviewed every commit. The requirements were checked against the real API, a clickable prototype was approved, and the form was built in small pull requests, each with its tests.
