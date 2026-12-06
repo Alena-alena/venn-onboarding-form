@@ -49,7 +49,7 @@ src/
 
 ## Decisions
 
-[DECISIONS.md](DECISIONS.md): the stack, the behaviour choices and where the real API differs from the task.
+[DECISIONS.md](DECISIONS.md): the stack and the behaviour choices, with the reason for each.
 
 ## How it was built
 
